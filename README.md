@@ -302,7 +302,7 @@ Every push that changes `vrchat/` builds all three on GitHub, under the **Build 
 
 ### Releasing a new VCC version
 
-1. Raise `"version"` in `vrchat/vpm/com.edx-x11.weatherboard/package.json`, for example `1.0.0` → `1.1.0`.
+1. In `vrchat/vpm/com.edx-x11.weatherboard/package.json`, raise `"version"` (for example `1.0.0` → `1.1.0`) and change the version in `"url"` to match. `build.py` stops if they disagree.
 2. Push to `main`. The Pages workflow publishes the new zip and listing.
 3. VCC users get the update the next time they refresh their packages.
 

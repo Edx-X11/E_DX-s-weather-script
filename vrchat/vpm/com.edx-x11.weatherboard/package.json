@@ -2,17 +2,24 @@
   "name": "com.edx-x11.weatherboard",
   "displayName": "E_DX Weather Board",
   "version": "1.0.0",
+  "url": "https://edx-x11.github.io/E_DX-s-weather-script/vpm/com.edx-x11.weatherboard-1.0.0.zip",
   "unity": "2022.3",
   "description": "A live weather board for VRChat worlds: current weather, 3-day forecast, 6 places, My location and °C/°F. After adding it, use Tools > E_DX > Weather Board > Create Weather Board. Open source (GPL-3.0).",
   "author": {
     "name": "EDX_X11",
     "url": "https://github.com/Edx-X11"
   },
-  "license": "GPL-3.0",
+  "license": "GPL-3.0-only",
   "licensesUrl": "https://github.com/Edx-X11/E_DX-s-weather-script/blob/main/LICENSE",
   "documentationUrl": "https://github.com/Edx-X11/E_DX-s-weather-script#setup-vrchat-world-unity",
   "changelogUrl": "https://github.com/Edx-X11/E_DX-s-weather-script/commits/main/vrchat",
-  "keywords": ["vrchat", "udon", "udonsharp", "weather", "world"],
+  "keywords": [
+    "vrchat",
+    "udon",
+    "udonsharp",
+    "weather",
+    "world"
+  ],
   "vpmDependencies": {
     "com.vrchat.worlds": ">=3.10.4"
   }

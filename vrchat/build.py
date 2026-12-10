@@ -119,6 +119,8 @@ def build_vpm():
         zip_name = f"{name}-{version}.zip"
         zip_path = os.path.join(out_dir, zip_name)
         _deterministic_zip(pkg, zip_path)
+    if manifest.get("url") != f"{PAGES_BASE}/vpm/{zip_name}":
+        sys.exit(f"package.json 'url' should be {PAGES_BASE}/vpm/{zip_name} (update it with the version)")
     entry = dict(manifest, url=f"{PAGES_BASE}/vpm/{zip_name}",
                  zipSHA256=hashlib.sha256(open(zip_path, "rb").read()).hexdigest())
     listing = dict(LISTING, packages={name: {"versions": {version: entry}}})
