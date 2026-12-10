@@ -42,7 +42,9 @@ public static class EDXWeatherBoardBuilder
     // automatically (same file, same GUID, so boards already in scenes update too).
     private const string LayoutVersion = "2";   // 2: fixed-size temperature, solid background
     private const string PrefabName = "EDX Weather Board.prefab";
-    private const string LayoutMarkerName = ".edx-prefab-layout";   // dot files are ignored by Unity
+    // The layout version lives inside the prefab, as a hidden EditorOnly child (VRChat strips
+    // EditorOnly objects from uploads), so a prefab shipped in a package is recognised as current.
+    private const string LayoutMarkerPrefix = "_EDX Layout ";
 
     // On load: make the program asset, then the prefab, so both are ready to use.
     static EDXWeatherBoardBuilder()
@@ -240,16 +242,10 @@ public static class EDXWeatherBoardBuilder
         return BoardFolder() + "/" + PrefabName;
     }
 
-    private static string MarkerPath()
-    {
-        return Path.Combine(Path.GetDirectoryName(Application.dataPath), BoardFolder(), LayoutMarkerName);
-    }
-
     private static bool PrefabIsCurrent()
     {
-        if (AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath()) == null) return false;
-        string marker = MarkerPath();
-        return File.Exists(marker) && File.ReadAllText(marker).Trim() == LayoutVersion;
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath());
+        return prefab != null && prefab.transform.Find(LayoutMarkerPrefix + LayoutVersion) != null;
     }
 
     /// Builds the board in a hidden preview scene and saves it as the prefab.
@@ -271,7 +267,6 @@ public static class EDXWeatherBoardBuilder
                 if (interactive) EditorUtility.DisplayDialog("EDX Assets: Weather Board", "Couldn't save the prefab. Check the Console.", "OK");
                 return false;
             }
-            File.WriteAllText(MarkerPath(), LayoutVersion);
             Debug.Log("[EDX Assets] " + (replacing ? "Updated" : "Made") + " the prefab: " + path +
                       ". Drag it into any scene, or use EDX Assets > Weather Board > Create Weather Board.");
             return true;
@@ -293,6 +288,11 @@ public static class EDXWeatherBoardBuilder
         var root = new GameObject("E_DX Weather Board", typeof(RectTransform));
         UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(root, scene);
         root.layer = 0;   // Default: the UI layer can't be clicked in VRChat
+
+        var layoutMarker = new GameObject(LayoutMarkerPrefix + LayoutVersion);
+        layoutMarker.tag = "EditorOnly";   // never uploaded
+        layoutMarker.SetActive(false);
+        layoutMarker.transform.SetParent(root.transform, false);
         var rootRect = (RectTransform)root.transform;
         rootRect.sizeDelta = new Vector2(Width, Height);
         rootRect.localScale = Vector3.one * MetresPerPixel;
