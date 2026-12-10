@@ -65,3 +65,7 @@ python3 weather_checker.py        # terminal version
 ```
 
 Type places as `City` or `City,CountryCode`, for example `London` or `Paris,FR`.
+
+## VRChat weather board
+
+Want this weather in a VRChat world? See [`vrchat/`](vrchat/README.md): a live board with a one-click Unity setup tool.

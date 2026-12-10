@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E_DX Weather Board data</title>
+<style>
+  body { margin: 0; font-family: system-ui, sans-serif; background: #160c12; color: #f1dfe3; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
+  h1 { font-weight: 600; color: #e7a3ad; margin: 0 0 4px; }
+  p { color: #b9a0a7; margin: 0 0 24px; }
+  code { background: #2a1720; padding: 2px 6px; border-radius: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .card { background: #24131b; border-left: 4px solid #c46b78; border-radius: 8px; padding: 12px 14px; }
+  .card b { display: block; font-size: 1.05em; }
+  .t { font-size: 2em; margin: 4px 0; }
+  .s { color: #b9a0a7; font-size: .9em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>E_DX Weather Board</h1>
+  <p>Data for the VRChat weather board. Worlds load <code>weather.json</code> from this site. <span id="u"></span></p>
+  <div class="grid" id="g"></div>
+</main>
+<script>
+fetch("weather.json", { cache: "no-store" }).then(r => r.json()).then(d => {
+  document.getElementById("u").textContent = "Updated " + d.updated + " from " + d.source + ".";
+  const g = document.getElementById("g");
+  for (const c of d.cities) {
+    const el = document.createElement("div");
+    el.className = "card";
+    const add = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; el.appendChild(e); };
+    add("b", "", c.name + (c.country ? ", " + c.country : ""));
+    add("div", "t", Math.round(c.temp_c) + "°C");
+    add("div", "s", c.desc + " · H " + Math.round(c.high_c) + "° L " + Math.round(c.low_c) + "°");
+    g.appendChild(el);
+  }
+}).catch(() => { document.getElementById("u").textContent = "weather.json isn't available yet."; });
+</script>
+</body>
+</html>
