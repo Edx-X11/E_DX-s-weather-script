@@ -119,8 +119,17 @@ The board is a VPM package, `com.edx-x11.weatherboard`, so VCC or ALCOM installs
 
 ### Then, either way
 
-3. **Wait for UdonSharp.** The setup tool creates the board's Udon program asset by itself. Watch the Console for `[E_DX Weather Board] Created UdonSharp program asset`.
-4. **Create the board:** choose **Tools → E_DX → Weather Board → Create Weather Board**, or right-click in the Hierarchy and choose **E_DX → Weather Board**.
+3. **Wait for UdonSharp.** The setup tool works by itself when the project opens. It:
+   - creates the board's Udon program asset
+   - saves the ready-made prefab **`Assets/EDX/WeatherBoard/EDX Weather Board.prefab`**
+
+   Watch the Console for `[E_DX Weather Board] Made the prefab`.
+4. **Add a board.** Any of these works:
+   - **Drag** `EDX Weather Board.prefab` from the Project window into your scene. That's all.
+   - Choose **Tools → E_DX → Weather Board → Create Weather Board**.
+   - Right-click in the Hierarchy and choose **E_DX → Weather Board**.
+
+   All three give you a linked copy of the prefab, so prefab updates reach every board in your scenes.
    - It appears in front of the Scene camera, 1.8 m × 1.2 m.
    - Move or rotate it where you like. Its back (blue +Z arrow) should face away from players.
    - Scale the whole object to resize it.
@@ -343,6 +352,8 @@ Found a security problem? Please open an issue without the details, or contact E
 | **"My location" shows the wrong place** | It's based on your IP address. A VPN or mobile network can place you elsewhere. |
 | **Unity: "The associated script cannot be loaded"** | UdonSharp hasn't made the program asset yet. Wait for compiling to finish, then use the menu again. |
 | **Unity: the menu says the program asset is still being picked up** | Wait a few seconds and try again. |
+| **Unity: there's no `EDX Weather Board.prefab`** | Use **Tools → E_DX → Weather Board → Rebuild Weather Board Prefab**. |
+| **Unity: I changed the prefab and an update replaced it** | When a new version changes the board's layout, the prefab is rebuilt. Changes you make to the board **in your scene** are kept, so make tweaks there rather than in the prefab. |
 | **Unity: board buttons don't react in VRChat** | The board must stay on the **Default** layer with its **VRC Ui Shape**. The setup tool does this; moving it to the UI layer breaks clicking. |
 | **Don't upgrade the project to Unity 6** | VRChat world uploads must use Unity 2022.3.22f1. |
 | **Windows: "isn't signed yet, or was changed"** | Run `Sign App.cmd` again. Updating the app changes the script, which breaks the signature. |
@@ -362,7 +373,7 @@ E_DX-s-weather-script/
 │   ├── generate_weather_json.py    builds weather.json (run by GitHub Actions)
 │   ├── unity/Assets/EDX/WeatherBoard/
 │   │   ├── EDXWeatherBoard.cs              the Udon board (UdonSharp)
-│   │   └── Editor/EDXWeatherBoardBuilder.cs  Tools → E_DX → Weather Board
+│   │   └── Editor/EDXWeatherBoardBuilder.cs  Tools → E_DX → Weather Board; builds the prefab
 │   ├── desktop-app/                Windows app + EDX_X11 signing scripts
 │   ├── terminal/                   Linux terminal app + installer
 │   ├── vpm/com.edx-x11.weatherboard/  the VCC package (installer + package.json)

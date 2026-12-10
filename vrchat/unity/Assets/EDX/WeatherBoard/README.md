@@ -2,7 +2,9 @@
 
 A live weather board for VRChat worlds. It's the VRChat add-on for E_DX's weather script.
 
-**Make one:** Tools > E_DX > Weather Board > Create Weather Board, or right-click in the Hierarchy and choose E_DX > Weather Board.
+**Add one:** drag **`EDX Weather Board.prefab`** (in this folder) into your scene. You can also use Tools > E_DX > Weather Board > Create Weather Board, or right-click in the Hierarchy and choose E_DX > Weather Board.
+
+The prefab is made automatically the first time the project opens with this folder in it. If it's missing, use Tools > E_DX > Weather Board > Rebuild Weather Board Prefab.
 
 **Needs:** Unity 2022.3.22f1 and VRChat Worlds SDK 3.10.4 or newer (UdonSharp comes with it). It uses no other packages.
 

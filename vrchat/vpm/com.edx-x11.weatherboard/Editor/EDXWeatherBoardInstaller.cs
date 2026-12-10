@@ -82,7 +82,7 @@ internal static class EDXWeatherBoardInstaller
         if (installed == null && copied > 0)
         {
             EditorUtility.DisplayDialog("E_DX Weather Board",
-                "The weather board is installed.\n\nWhen UdonSharp finishes compiling, add one with:\nTools > E_DX > Weather Board > Create Weather Board",
+                "The weather board is installed.\n\nWhen UdonSharp finishes compiling, drag \"EDX Weather Board.prefab\" from Assets/EDX/WeatherBoard into your scene, or use:\nTools > E_DX > Weather Board > Create Weather Board",
                 "OK");
         }
     }
