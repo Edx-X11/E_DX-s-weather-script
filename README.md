@@ -1,57 +1,67 @@
-# E_DX-s-weather-script
-a simple weather script
-the following dependencies:
+# E_DX's Weather Script
 
-i also have a python install_weather_checker.py to install it faster
+A simple weather checker that uses [OpenWeatherMap](https://openweathermap.org/). It comes in two versions:
 
+| File | What it is |
+|---|---|
+| `weather_checker_gui.py` | Window app (PyQt5): add places, pick one, click **Check Weather** (or double-click it) |
+| `weather_checker.py` | Terminal version of the same thing |
+| `install_weather_checker.py` | One-step installer: clones this repo and installs the dependencies |
 
-# Clone the Git repository
-git clone https://github.com/Edx-X11/E_DX-s-weather-script/
+Saved places are kept in `locations.txt` next to the script.
 
-# Create and activate a virtual environment (optional but recommended)
+## 1. Get an API key
+
+Sign up at [openweathermap.org](https://home.openweathermap.org/users/sign_up) and copy your API key
+(new keys can take an hour or two to start working). Then do **one** of these:
+
+- put the key in a file called `api_key.txt` next to the scripts (works from the app menu too), or
+- set it in your shell: `export OPENWEATHERMAP_API_KEY=your_key_here`
+
+## 2. Install
+
+### Quick install
+
+```bash
+python3 install_weather_checker.py
+```
+
+### Arch Linux
+
+```bash
+sudo pacman -S python-pyqt5 python-requests git
+git clone https://github.com/Edx-X11/E_DX-s-weather-script.git
+cd E_DX-s-weather-script
+```
+
+> If you used [E_DX's Arch install script](https://github.com/Edx-X11/E_DX-s-Arch-install-Script), this is already installed:
+> run `edx-weather` or open **E_DX Weather** from the app menu.
+
+### Other distros
+
+| Distro | Command |
+|---|---|
+| Ubuntu / Debian | `sudo apt install python3-pyqt5 python3-requests git` |
+| Fedora | `sudo dnf install python3-qt5 python3-requests git` |
+| openSUSE | `sudo zypper install python3-qt5 python3-requests git` |
+
+Then clone the repo as shown above.
+
+### Any system, with a virtual environment
+
+```bash
+git clone https://github.com/Edx-X11/E_DX-s-weather-script.git
+cd E_DX-s-weather-script
 python3 -m venv venv
-source venv/bin/activate
-
-# Install dependencies
+source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
+```
 
-For your PyQt5-based weather checker GUI application, the main dependency is PyQt5 itself, as well as the requests library for making HTTP requests. 
+## 3. Run
 
-Here's a list of the dependencies along with their purposes:
+```bash
+python3 weather_checker_gui.py    # window version
+python3 weather_checker.py        # terminal version
+```
 
-PyQt5 (5.15.4): A Python library for creating graphical user interfaces (GUIs). It's used to design and run the graphical part of your weather checker application.
-
-requests (2.26.0): A Python library for making HTTP requests. It's used to fetch weather data from an external API.
-
-These are the core dependencies needed
-
-
-
-To install the required dependencies on Arch Linux, you can use the pacman package manager. Here's how you can do it:
-
-PyQt5:
-Arch: sudo pacman -S python-pyqt5
-Ubuntu: sudo apt-get install python3-pyqt5
-CentOS/RHEL: sudo yum install python3-qt5
-Requests:
-Arch: sudo pacman -S python-requests
-Ubuntu: sudo apt-get install python3-requests
-CentOS/RHEL: sudo yum install python3-requests
-
-OpenSUSE a little more detail.
--------------------------------
-Check if Python is already installed by running the following command in the terminal:
-python3 --version
-If Python is not installed, you can install it using the package manager:
-pip3 install -r requirements.txt
-Clone the Repository:
-Clone your GitHub repository containing the Python application code to your local system. You can use the git command:
-git clone https://gitNavigate to the Application Directory:
-Change the directory to the location of your cloned repository
-CD E_DX-s-weather-script //untested if it states diffrent please use that.//
-
-Run the Application:
-Run the Python script that launches the GUI or the weather checker app, depending on your code. Use the following command: 
-python3 weather_checker_gui.py or python3 weather_checker.py
-
-Ensure that you have a valid API key from OpenWeatherMap (or another weather API provider). This API key is required to fetch weather data. If you haven't done so, you need to sign up for an API key and replace the placeholder value in your code with the actual key.
+Type places as `City` or `City,CountryCode`, for example `London` or `Paris,FR`.
