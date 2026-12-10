@@ -127,11 +127,7 @@ If a package won't import, this skips Unity's package importer completely.
 
 ### Then, any way you installed
 
-3. **Wait for UdonSharp.** The setup tool works by itself when the project opens. It:
-   - creates the board's Udon program asset
-   - saves the ready-made prefab **`Assets/EDX Assets/Weather Board/EDX Weather Board.prefab`**
-
-   Watch the Console for `[E_DX Weather Board] Made the prefab`.
+3. **Wait for UdonSharp to compile.** The board comes with a ready-made prefab, **`Assets/EDX Assets/Weather Board/EDX Weather Board.prefab`**, and its Udon program. If either is missing or out of date, the setup tool rebuilds it by itself; watch the Console for `[EDX Assets]` lines.
    A new **EDX Assets** menu appears in Unity's top menu bar, next to Window and Help. It holds everything for E_DX's assets.
 4. **Add a board.** Any of these works:
    - **Drag** `EDX Weather Board.prefab` from the Project window into your scene. That's all.
