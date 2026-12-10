@@ -31,6 +31,8 @@ This project is **free and open source** under the [GNU General Public License v
 - [Contributing](#contributing)
 - [Licence and credits](#licence-and-credits)
 
+What's new: see [CHANGELOG.md](CHANGELOG.md).
+
 ---
 
 ## What's in here
