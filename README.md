@@ -384,7 +384,12 @@ Only the current version is listed. Users who need an older one can still use it
 **What leaves your device:**
 - **Weather requests:** requests for weather data to GitHub Pages, Open-Meteo and, for "My location", the Cloudflare Worker. Each of these sees the requester's IP address, as any website does.
 - **Nothing else:** no accounts, no tracking, no analytics, and no cookies.
-- **The Worker stores nothing:** with Workers Logs off, no request logs are kept either. It never passes your IP address on to Open-Meteo, and it shares cached answers per ~11 km area. With a VPN on, "My location" is the VPN's location.
+- **The Worker stores nothing, and E_DX can't see who you are:**
+  - It has no storage and no logging, and Workers Logs are turned off, so there's no record of requests, now or later. The developer's Cloudflare dashboard only shows totals such as request counts, never IP addresses or locations.
+  - It never passes your IP address on to Open-Meteo, and cached answers are shared per ~11 km area, not per person.
+  - With a VPN on, "My location" is the VPN's location.
+  - Honest caveat: Cloudflare offers Worker owners a live view of requests while they happen, for debugging. Nothing from it is kept, and E_DX doesn't use it.
+  - The code is open source; to rely on nobody, deploy your own Worker or clear **Location Url**.
 
 **How each app treats the data it receives:**
 

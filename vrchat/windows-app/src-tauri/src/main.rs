@@ -87,6 +87,13 @@ fn main() {
         show_error(&detail);
     }));
 
+    // Check for WebView2 before Tauri starts, so a missing or broken runtime gets
+    // the friendly box rather than a bare "Error" window.
+    if let Err(e) = tauri::webview_version() {
+        show_error(&format!("the Microsoft Edge WebView2 Runtime ({e})"));
+        std::process::exit(1);
+    }
+
     let result = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .setup(|app| {
