@@ -70,3 +70,7 @@ Edit `cities.txt`: one place per line, up to 48, written as `City` or `City,Coun
 ```bash
 python3 vrchat/build_unitypackage.py
 ```
+
+## Desktop app
+
+There's a desktop version of the board for Windows in [`desktop-app/`](desktop-app/README.md). It has the same look and the same data. Double-click `Create Shortcut.cmd` to install it.
