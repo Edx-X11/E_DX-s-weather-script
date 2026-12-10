@@ -30,7 +30,10 @@ def main():
 | `EDX-WeatherBoard.unitypackage` | VRChat world (Unity 2022.3.22f1, Worlds SDK 3.10.4+) |
 | `EDX-Assets-folder.zip` | VRChat world: unzip and drag the `EDX Assets` folder into Unity |
 | `com.edx-x11.weatherboard-*.zip` | the VCC package itself (or add `https://edx-x11.github.io/E_DX-s-weather-script/vpm.json` to VCC / ALCOM) |
-| `EDX-Weather-Windows.zip` | Windows 10/11 desktop app |
+| `EDX-Live-Weather_*_x64-setup.exe` | **Windows 10/11 app, easiest:** installs for just you, no admin needed |
+| `EDX-Live-Weather_*_x64.msi` | Windows 10/11 app as an MSI, for installing on every account or deploying |
+| `EDX-Live-Weather_*_x64_portable.exe` | Windows 10/11 app with no install: run it from anywhere |
+| `EDX-Weather-Windows.zip` | Windows 10/11 Edge-window version, signable as EDX_X11 (the original) |
 | `edx-weather-linux.tar.gz` | Linux terminal app |
 | `SHA256SUMS` | checksums for all of the above |
 

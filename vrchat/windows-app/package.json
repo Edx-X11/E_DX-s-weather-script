@@ -1,0 +1,15 @@
+{
+  "name": "edx-live-weather-windows",
+  "version": "1.0.0",
+  "private": true,
+  "license": "GPL-3.0-only",
+  "description": "Builds the EDX Live Weather Windows app (.exe and .msi) with Tauri",
+  "scripts": {
+    "page": "node copy-page.mjs",
+    "build": "node copy-page.mjs && tauri build",
+    "dev": "node copy-page.mjs && tauri dev"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2"
+  }
+}

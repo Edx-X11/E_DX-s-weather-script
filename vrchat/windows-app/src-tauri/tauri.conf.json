@@ -1,0 +1,41 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "EDX Live Weather",
+  "version": "1.0.0",
+  "identifier": "com.edx-x11.liveweather",
+  "build": {
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": false,
+    "windows": [],
+    "security": {
+      "csp": null,
+      "freezePrototype": true
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["msi", "nsis"],
+    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/icon.png", "icons/icon.ico"],
+    "publisher": "EDX_X11",
+    "copyright": "(c) EDX_X11. Open source under the GNU GPL v3.0.",
+    "license": "GPL-3.0-only",
+    "shortDescription": "Live weather on your Windows desktop",
+    "longDescription": "EDX Live Weather: the same live weather board as the VRChat world board, in its own window. Weather data by Open-Meteo.com.",
+    "category": "Weather",
+    "homepage": "https://github.com/Edx-X11/E_DX-s-weather-script",
+    "windows": {
+      "wix": {
+        "upgradeCode": "388152f4-bcac-4bad-a744-882a6940bffd"
+      },
+      "nsis": {
+        "installMode": "currentUser"
+      },
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper",
+        "silent": true
+      }
+    }
+  }
+}

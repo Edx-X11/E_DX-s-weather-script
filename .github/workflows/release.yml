@@ -15,7 +15,43 @@ permissions:
   contents: write
 
 jobs:
+  # The installable Windows app (.exe and .msi). A separate job on Windows, so it
+  # can't affect the Unity, VCC, Edge or Linux builds.
+  windows-exe:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: vrchat/windows-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "vrchat/windows-app/src-tauri -> target"
+      - name: Install the Tauri CLI
+        run: npm install --no-audit --no-fund
+      - name: Build the .exe and installers
+        run: npm run build
+      - name: Collect the files
+        shell: pwsh
+        run: |
+          $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
+          New-Item -ItemType Directory out -Force | Out-Null
+          Copy-Item src-tauri/target/release/edx-live-weather.exe "out/EDX-Live-Weather_${v}_x64_portable.exe"
+          Copy-Item (Get-Item src-tauri/target/release/bundle/msi/*.msi) "out/EDX-Live-Weather_${v}_x64.msi"
+          Copy-Item (Get-Item src-tauri/target/release/bundle/nsis/*-setup.exe) "out/EDX-Live-Weather_${v}_x64-setup.exe"
+          Get-ChildItem out | Format-Table Name, Length
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EDX-Live-Weather-Windows-App
+          path: vrchat/windows-app/out/
+          if-no-files-found: error
+
   release:
+    needs: windows-exe
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ inputs.version }}
@@ -36,6 +72,15 @@ jobs:
       - name: Build Unity, VCC, Windows and Linux
         run: python3 vrchat/build.py all
 
+      - name: Add the Windows app files
+        uses: actions/download-artifact@v4
+        with:
+          name: EDX-Live-Weather-Windows-App
+          path: dist/windows-app
+
+      - name: Add the Windows app files to SHA256SUMS
+        run: (cd dist/windows-app && sha256sum *) >> dist/SHA256SUMS
+
       - name: Write the release notes
         run: python3 vrchat/release_notes.py "$VERSION" > notes.md
 
@@ -49,6 +94,7 @@ jobs:
             dist/EDX-Assets-folder.zip \
             dist/vpm/*.zip \
             dist/EDX-Weather-Windows.zip \
+            dist/windows-app/* \
             dist/edx-weather-linux.tar.gz \
             dist/SHA256SUMS
           echo "Released: $(gh release view "weatherboard-$VERSION" --json url --jq .url)"

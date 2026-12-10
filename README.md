@@ -19,7 +19,7 @@ This project is **free and open source** under the [GNU General Public License v
 | I want it… | Do this |
 |---|---|
 | **In my VRChat world** | Click **[Add to VCC](https://edx-x11.github.io/E_DX-s-weather-script/)**, add **E_DX Weather Board** to your world project, then drag `EDX Weather Board.prefab` into your scene. [Full steps](#setup-vrchat-world-unity) |
-| **On my Windows desktop** | Download `EDX-Weather-Windows.zip` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)**, unzip it, run `Sign App.cmd`, then `Create Shortcut.cmd`. [Full steps](#setup-windows-desktop-app) |
+| **On my Windows desktop** | Download `EDX-Live-Weather_<version>_x64-setup.exe` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)** and run it. No admin needed. [Full steps](#setup-windows-desktop-app) |
 | **In my Linux terminal** | Download `edx-weather-linux.tar.gz` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)**, then `tar -xzf edx-weather-linux.tar.gz && cd edx-weather && ./install.sh`. [Full steps](#setup-linux-terminal-app) |
 
 Like it? A ⭐ on the repo helps other people find it.
@@ -53,7 +53,8 @@ What's new: see [CHANGELOG.md](CHANGELOG.md).
 | Part | Runs on | What it is | Download |
 |---|---|---|---|
 | **VRChat weather board** | VRChat worlds (Unity) | A live weather board for your world, with a one-click Unity setup tool | **VCC package** `com.edx-x11.weatherboard`, or `EDX-WeatherBoard.unitypackage` |
-| **Desktop app** | Windows 10 / 11 | The same board in its own window, signable as EDX_X11 | `EDX-Weather-Windows.zip` |
+| **Windows app** | Windows 10 / 11 | The same board as a real installable app (`.exe` / `.msi`) | `EDX-Live-Weather_<version>_x64-setup.exe`, `.msi` or portable `.exe` |
+| **Edge-window app** | Windows 10 / 11 | The original: the board in an Edge app window, signable as EDX_X11 | `EDX-Weather-Windows.zip` |
 | **Terminal app** | Linux (any distro), also macOS | The same board drawn in your terminal | `edx-weather-linux.tar.gz` |
 | **Classic weather checker** | Linux, Windows, macOS | The original Python app (PyQt5 window plus terminal version) using OpenWeatherMap | this repo's root |
 
@@ -183,13 +184,35 @@ If a package won't import, this skips Unity's package importer completely.
 
 ## Setup: Windows desktop app
 
-### Requirements
+There are two Windows versions. They show exactly the same board; pick one.
+
+| | **Windows app** (recommended) | **Edge-window app** (the original) |
+|---|---|---|
+| What you download | a setup `.exe`, an `.msi` or a portable `.exe` | a zip of a page and scripts |
+| Installs like | any Windows program, with an uninstaller | a shortcut that opens Edge in app mode |
+| Signed | not by a paid certificate (SmartScreen may warn once) | signed on your PC as EDX_X11 by `Sign App.cmd` |
+| Build your own | yes, see [`vrchat/windows-app`](vrchat/windows-app/README.md) | nothing to build |
+
+### Windows app (.exe / .msi)
+
+1. Download from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)**:
+   - **`EDX-Live-Weather_<version>_x64-setup.exe`**: installs for just you, no admin needed. The easy choice.
+   - **`EDX-Live-Weather_<version>_x64.msi`**: installs for every account on the PC (needs admin).
+   - **`EDX-Live-Weather_<version>_x64_portable.exe`**: no install, run it from anywhere.
+2. Run it. If Windows says **"Windows protected your PC"**, click **More info → Run anyway**. That appears because the app isn't signed with a paid certificate. You can check the file against `SHA256SUMS` first.
+3. Open **EDX Live Weather** from the Start menu.
+
+To uninstall: **Settings → Apps → EDX Live Weather → Uninstall**. Full guide, including building and signing your own copy: [`vrchat/windows-app/README.md`](vrchat/windows-app/README.md).
+
+### Edge-window app (EDX-Weather-Windows.zip)
+
+#### Requirements
 
 - **Windows 10 or 11.**
 - **Microsoft Edge,** which comes with Windows. The app opens in Edge's app mode, a window of its own with no tabs or address bar.
 - Nothing to install. No admin rights needed.
 
-### Steps
+#### Steps
 
 1. **Download** `EDX-Weather-Windows.zip` from the [latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest) and unzip it somewhere permanent, for example `Documents\EDX Weather`.
 2. **Sign it as EDX_X11 (recommended, once):** double-click **`Sign App.cmd`**. Windows asks you to trust "EDX_X11": choose **Yes**. This:
@@ -324,6 +347,7 @@ python3 vrchat/build.py check      # only verify the Windows security fingerprin
 |---|---|
 | `unity` | `dist/EDX-WeatherBoard.unitypackage` (built without Unity) |
 | `vpm` | `dist/vpm.json` and `dist/vpm/com.edx-x11.weatherboard-<version>.zip`, the VCC listing and package. The zip is byte-for-byte reproducible, so its SHA-256 in the listing only changes when the package does. GitHub Pages publishes these automatically. |
+| Windows `.exe` / `.msi` | Not built by `build.py`. Build them on Windows from [`vrchat/windows-app`](vrchat/windows-app/README.md#build-it-yourself), or let GitHub build them (the **Build weather apps** workflow). |
 | `windows` | `dist/EDX-Weather-Windows.zip`. It refreshes the app's security fingerprints first, so sign it again afterwards with `Sign App.cmd`. |
 | `linux` | `dist/edx-weather-linux.tar.gz` |
 | `all` | everything above, plus `dist/SHA256SUMS` |
@@ -393,6 +417,8 @@ Found a security problem? Please open an issue without the details, or contact E
 | **Unity: I changed the prefab and an update replaced it** | When a new version changes the board's layout, the prefab is rebuilt. Changes you make to the board **in your scene** are kept, so make tweaks there rather than in the prefab. |
 | **Unity: board buttons don't react in VRChat** | The board must stay on the **Default** layer with its **VRC Ui Shape**. The setup tool does this; moving it to the UI layer breaks clicking. |
 | **Don't upgrade the project to Unity 6** | VRChat world uploads must use Unity 2022.3.22f1. |
+| **Windows app: "Windows protected your PC"** | Click **More info → Run anyway**. The app isn't signed with a paid certificate. Check the file against `SHA256SUMS` from the release if you want to be sure. |
+| **Windows app: it opens a blank window** | Install the WebView2 Runtime from Microsoft's WebView2 page. The installers do this automatically; the portable `.exe` doesn't. |
 | **Windows: "isn't signed yet, or was changed"** | Run `Sign App.cmd` again. Updating the app changes the script, which breaks the signature. |
 | **Windows: "index.html doesn't match this release"** | A file was changed or is from a different version. Download the app again. |
 | **Linux: `edx-weather: command not found`** | Add `~/.local/bin` to your PATH. `install.sh` prints the line to add. |
@@ -412,7 +438,8 @@ E_DX-s-weather-script/
 │   ├── unity/Assets/EDX Assets/Weather Board/
 │   │   ├── EDXWeatherBoard.cs              the Udon board (UdonSharp)
 │   │   └── Editor/EDXWeatherBoardBuilder.cs  EDX Assets → Weather Board; builds the prefab
-│   ├── desktop-app/                Windows app + EDX_X11 signing scripts
+│   ├── desktop-app/                the board page + Edge-window app and EDX_X11 signing scripts
+│   ├── windows-app/                installable Windows app (.exe / .msi), built with Tauri
 │   ├── terminal/                   Linux terminal app + installer
 │   ├── vpm/com.edx-x11.weatherboard/  the VCC package (installer + package.json)
 │   ├── location-worker/            Cloudflare Worker for "My location"
