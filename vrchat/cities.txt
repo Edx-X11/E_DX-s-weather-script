@@ -1,0 +1,30 @@
+# Places on the VRChat weather board, one per line, up to 24.
+# Write "City" or "City,CountryCode", e.g. "Paris,FR" or "Portland,US".
+# The first 6 get buttons on the board. All of them are used for "Near me":
+# the board opens the place whose time zone matches the player's clock,
+# so keep roughly one place per time zone you want covered. When two places
+# share a time zone, the one higher up wins (Glasgow beats London).
+Glasgow,GB
+London,GB
+New York,US
+Tokyo,JP
+Sydney,AU
+Los Angeles,US
+Berlin,DE
+Sao Paulo,BR
+Halifax,CA
+Chicago,US
+Denver,US
+Anchorage,US
+Honolulu,US
+Athens,GR
+Moscow,RU
+Dubai,AE
+Karachi,PK
+Mumbai,IN
+Bangkok,TH
+Singapore,SG
+Seoul,KR
+Brisbane,AU
+Auckland,NZ
+Johannesburg,ZA

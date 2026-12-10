@@ -1,0 +1,52 @@
+# Publishes weather.json for the VRChat weather board to GitHub Pages:
+#   https://edx-x11.github.io/E_DX-s-weather-script/weather.json
+# One-time setup: Settings > Pages > Source: "GitHub Actions".
+# Optional: add an OPENWEATHERMAP_API_KEY repository secret to use
+# OpenWeatherMap for current conditions (Open-Meteo is used otherwise).
+name: VRChat weather board data
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"        # every 30 minutes (off the hour, when GitHub is busy)
+  workflow_dispatch:               # "Run workflow" button
+  push:
+    branches: [main]
+    paths:
+      - "vrchat/cities.txt"
+      - "vrchat/generate_weather_json.py"
+      - ".github/workflows/vrchat-weather.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch weather
+        env:
+          OPENWEATHERMAP_API_KEY: ${{ secrets.OPENWEATHERMAP_API_KEY }}
+        run: |
+          mkdir -p _site
+          python3 vrchat/generate_weather_json.py vrchat/cities.txt _site/weather.json
+          cp vrchat/pages/index.html _site/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
