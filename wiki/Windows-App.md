@@ -2,7 +2,7 @@
 
 The installable Windows version of EDX Live Weather: a real `.exe`, with `.msi` and setup installers.
 
-> Available from **release 1.1.0**. Until then, use the [Windows Edge-Window App](Windows-Edge-Window-App), or grab a test build from **Actions → Build weather apps → latest run → Artifacts → EDX-Live-Weather-Windows-App**.
+> Available from **release 1.0.1**. Until then, use the [Windows Edge-Window App](Windows-Edge-Window-App), or grab a test build from **Actions → Build weather apps → latest run → Artifacts → EDX-Live-Weather-Windows-App**.
 
 ---
 
@@ -44,7 +44,7 @@ All three are the same app.
 4. Follow the steps. It installs to `%LOCALAPPDATA%` and adds **EDX Live Weather** to the Start menu.
 5. Open **EDX Live Weather** from the Start menu.
 
-**Silent install** (scripts): `EDX-Live-Weather_1.1.0_x64-setup.exe /S`
+**Silent install** (scripts): `EDX-Live-Weather_1.0.1_x64-setup.exe /S`
 
 ### MSI
 
@@ -53,7 +53,7 @@ All three are the same app.
 
 **Silent install** (admin PowerShell):
 ```powershell
-msiexec /i EDX-Live-Weather_1.1.0_x64.msi /qn /norestart
+msiexec /i EDX-Live-Weather_1.0.1_x64.msi /qn /norestart
 ```
 
 ### Portable
@@ -94,7 +94,7 @@ SmartScreen shows this for apps that aren't signed with a paid code-signing cert
 
 **Want to check it's genuine first?** Download `SHA256SUMS` from the same release and compare:
 ```powershell
-Get-FileHash .\EDX-Live-Weather_1.1.0_x64-setup.exe
+Get-FileHash .\EDX-Live-Weather_1.0.1_x64-setup.exe
 ```
 The hash must match the line for that file in `SHA256SUMS`.
 
@@ -130,7 +130,7 @@ The app shows this box instead of just disappearing, so you always know what wen
 ## Uninstall
 
 - **Setup `.exe` or `.msi`:** **Settings → Apps → Installed apps → EDX Live Weather → Uninstall**.
-- **MSI, silently:** `msiexec /x EDX-Live-Weather_1.1.0_x64.msi /qn`
+- **MSI, silently:** `msiexec /x EDX-Live-Weather_1.0.1_x64.msi /qn`
 - **Portable:** delete the file.
 - **Everything, including your settings:** also delete `%LOCALAPPDATA%\com.edx-x11.liveweather\`.
 

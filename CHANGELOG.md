@@ -2,7 +2,7 @@
 
 Everything notable in EDX Live Weather (formerly E_DX's Weather Script). Open source under the [GNU GPL v3.0](LICENSE), by EDX_X11.
 
-## Weather Board 1.1.0
+## Weather Board 1.0.1
 
 ### Windows app (.exe and .msi)
 

@@ -29,7 +29,7 @@ The same weather board, on four platforms:
 | Part | Runs on | Get it |
 |---|---|---|
 | **VRChat weather board** | VRChat worlds (PC and, untested, Quest) | [VCC listing](https://edx-x11.github.io/E_DX-s-weather-script/), `.unitypackage` or folder zip |
-| **Windows app** | Windows 10 / 11 | setup `.exe`, `.msi` or portable `.exe` (from release 1.1.0) |
+| **Windows app** | Windows 10 / 11 | setup `.exe`, `.msi` or portable `.exe` (from release 1.0.1) |
 | **Windows Edge-window app** | Windows 10 / 11 | `EDX-Weather-Windows.zip` |
 | **Linux terminal app** | any Linux, also macOS | `edx-weather-linux.tar.gz` |
 | **Classic weather checker** | Linux, Windows, macOS | the Python scripts in the repo root |
