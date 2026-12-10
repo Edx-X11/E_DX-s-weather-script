@@ -20,7 +20,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
-MAX_CITIES = 24     # the first 6 get buttons; all are used for "Near me"
+MAX_CITIES = 48     # the first 6 get buttons; all are used for "Near me"
 FORECAST_DAYS = 3
 USER_AGENT = "EDX-weather-board/1.0 (+https://github.com/Edx-X11/E_DX-s-weather-script)"
 

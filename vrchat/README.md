@@ -50,7 +50,7 @@ On the board's Inspector you can set:
 
 ## Choosing places
 
-Edit `cities.txt`: one place per line, up to 24, written as `City` or `City,CountryCode`.
+Edit `cities.txt`: one place per line, up to 48, written as `City` or `City,CountryCode`.
 - The first 6 get buttons.
 - All of them are used for **Near me**, which picks the place whose UTC offset is closest to the player's clock. When two places share a time zone, the one higher in the list wins.
 - Pushing a change to `cities.txt` republishes the data straight away.

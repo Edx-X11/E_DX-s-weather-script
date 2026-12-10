@@ -173,7 +173,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     {
         if (!_hasData) return;
         _Select(_NearestIndex());
-        _SetStatus("Showing the place in your time zone.");
+        _SetStatus("Showing the nearest place to your time zone.");
     }
 
     public void _ToggleUnits()
@@ -217,16 +217,22 @@ public class EDXWeatherBoard : UdonSharpBehaviour
         int playerOffset = Mathf.RoundToInt((float)DateTime.Now.Subtract(DateTime.UtcNow).TotalMinutes / 15f) * 15;
         int best = 0;
         int bestDiff = int.MaxValue;
+        int bestRaw = int.MaxValue;
         for (int i = 0; i < _cities.Count; i++)
         {
             if (_cities[i].TokenType != TokenType.DataDictionary) continue;
             double off = _Num(_cities[i].DataDictionary, "utc_offset_min");
             if (off != off) continue;   // NaN: no offset in the file
-            int diff = Mathf.Abs((int)off - playerOffset) % 1440;
-            if (diff > 720) diff = 1440 - diff;   // +12h and -11h are 1 hour apart
-            if (diff < bestDiff)
+            int raw = Mathf.Abs((int)off - playerOffset);
+            int diff = raw % 1440;
+            if (diff > 720) diff = 1440 - diff;   // +12h and -11h are 1 hour apart on the clock
+            // Closest clock time wins. On a tie, prefer the same real offset over one a day
+            // away (New Zealand at +13 should get Auckland, not Pago Pago at -11).
+            // A remaining tie keeps the place listed first in cities.txt.
+            if (diff < bestDiff || (diff == bestDiff && raw < bestRaw))
             {
                 bestDiff = diff;
+                bestRaw = raw;
                 best = i;
             }
         }
