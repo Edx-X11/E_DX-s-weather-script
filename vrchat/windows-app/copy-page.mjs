@@ -7,7 +7,21 @@ import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const dist = join(here, "dist");
-rmSync(dist, { recursive: true, force: true });
-mkdirSync(dist);
-copyFileSync(join(here, "..", "desktop-app", "index.html"), join(dist, "index.html"));
-console.log("Copied desktop-app/index.html into windows-app/dist/");
+const page = join(here, "..", "desktop-app", "index.html");
+try {
+  rmSync(dist, { recursive: true, force: true });
+  mkdirSync(dist);
+  copyFileSync(page, join(dist, "index.html"));
+  console.log("Copied desktop-app/index.html into windows-app/dist/");
+} catch (e) {
+  console.error(`
+  E_DX stole your cookie, and E_DX broke something. Run!
+
+  The build couldn't copy the board page:
+      ${e.code === "ENOENT" ? "missing file: " + page : e.message}
+
+  The Windows app is built from vrchat/desktop-app/index.html, so build from a
+  full copy of the repo (git clone, or GitHub's "Download ZIP"), not this folder alone.
+`);
+  process.exit(1);
+}

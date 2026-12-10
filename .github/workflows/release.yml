@@ -49,6 +49,12 @@ jobs:
           name: EDX-Live-Weather-Windows-App
           path: vrchat/windows-app/out/
           if-no-files-found: error
+      - name: Unit tests (navigation rules and the error box)
+        working-directory: vrchat/windows-app/src-tauri
+        run: cargo test
+      - name: Test the app for real before releasing it
+        shell: pwsh
+        run: ./test-app.ps1
 
   release:
     needs: windows-exe
