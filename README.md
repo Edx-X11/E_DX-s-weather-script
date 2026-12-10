@@ -1,4 +1,4 @@
-# EDX Live Weather
+# EDX Live Weather: Multi-Platform (VRChat, Windows and Linux)
 
 **Live weather for VRChat worlds, your Windows desktop and your Linux terminal**, plus the original Python weather checker.
 
