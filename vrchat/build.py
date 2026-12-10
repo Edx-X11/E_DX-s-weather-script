@@ -61,6 +61,13 @@ def build_unity():
     dst = os.path.join(DIST, "EDX-WeatherBoard.unitypackage")
     with open(src, "rb") as a, open(dst, "wb") as b:
         b.write(a.read())
+    # The same files as a plain folder to drag into Unity's Project window
+    # (skips Unity's package importer entirely)
+    folder_zip = os.path.join(DIST, "EDX-Assets-folder.zip")
+    with tempfile.TemporaryDirectory() as tmp:
+        shutil.copytree(os.path.join(HERE, "unity", "Assets", "EDX Assets"), os.path.join(tmp, "EDX Assets"))
+        _deterministic_zip(tmp, folder_zip)
+    print(f"  {os.path.relpath(folder_zip, os.path.dirname(HERE))}")
     return dst
 
 

@@ -3,7 +3,7 @@
 //
 // Loads weather.json (built every 30 minutes by GitHub Actions, served by
 // GitHub Pages, which VRChat trusts) and shows it on a world-space canvas.
-// Build the board with Tools > E_DX > Weather Board > Create Weather Board.
+// Build the board with EDX Assets > Weather Board > Create Weather Board.
 //
 // Everything is local: each player picks their own place, so nothing is synced.
 //

@@ -1,6 +1,6 @@
 // Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 // Editor tool for E_DX's Weather Board.
-//   Tools > E_DX > Weather Board > Create Weather Board   (also GameObject > E_DX > Weather Board)
+//   EDX Assets > Weather Board > Create Weather Board   (also GameObject > EDX Assets > Weather Board)
 // Builds a world-space canvas set up for VRChat (VRC UI Shape, Default layer,
 // no button navigation), adds the EDXWeatherBoard Udon script and wires every
 // field and button.
@@ -50,6 +50,7 @@ public static class EDXWeatherBoardBuilder
         EditorApplication.delayCall += () =>
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+            MoveOldFolder();
             if (EnsureProgramAsset(false) == null) return;
             if (!PrefabIsCurrent()) BuildPrefab(false);
         };
@@ -57,13 +58,13 @@ public static class EDXWeatherBoardBuilder
 
     // ------------------------------------------------------------ menus
 
-    [MenuItem("Tools/E_DX/Weather Board/Create Weather Board", false, 0)]
-    [MenuItem("GameObject/E_DX/Weather Board", false, 10)]
+    [MenuItem("EDX Assets/Weather Board/Create Weather Board", false, 0)]
+    [MenuItem("GameObject/EDX Assets/Weather Board", false, 10)]
     public static void CreateBoard()
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)
         {
-            EditorUtility.DisplayDialog("E_DX Weather Board", "Leave Play Mode first.", "OK");
+            EditorUtility.DisplayDialog("EDX Assets: Weather Board", "Leave Play Mode first.", "OK");
             return;
         }
         if (EnsureProgramAsset(true) == null) return;
@@ -78,34 +79,69 @@ public static class EDXWeatherBoardBuilder
         EditorSceneManager.MarkSceneDirty(board.scene);
         Selection.activeGameObject = board;
         EditorGUIUtility.PingObject(board);
-        Debug.Log("[E_DX Weather Board] Added to the scene. Press Play (ClientSim) or Build & Test to see live weather. " +
+        Debug.Log("[EDX Assets] Added to the scene. Press Play (ClientSim) or Build & Test to see live weather. " +
                   "You can also drag \"" + PrefabPath() + "\" into any scene.");
     }
 
-    [MenuItem("Tools/E_DX/Weather Board/Rebuild Weather Board Prefab", false, 1)]
+    [MenuItem("EDX Assets/Weather Board/Rebuild Weather Board Prefab", false, 1)]
     public static void RebuildPrefabMenu()
     {
         if (EnsureProgramAsset(true) == null) return;
         if (BuildPrefab(true)) SelectPrefab();
     }
 
-    [MenuItem("Tools/E_DX/Weather Board/Show Weather Board Prefab", false, 2)]
+    [MenuItem("EDX Assets/Weather Board/Show Weather Board Prefab", false, 2)]
     public static void SelectPrefab()
     {
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath());
         if (prefab == null)
         {
-            EditorUtility.DisplayDialog("E_DX Weather Board", "The prefab hasn't been made yet. Use Rebuild Weather Board Prefab.", "OK");
+            EditorUtility.DisplayDialog("EDX Assets: Weather Board", "The prefab hasn't been made yet. Use Rebuild Weather Board Prefab.", "OK");
             return;
         }
         Selection.activeObject = prefab;
         EditorGUIUtility.PingObject(prefab);
     }
 
-    [MenuItem("Tools/E_DX/Weather Board/Open Weather Data Page", false, 20)]
+    [MenuItem("EDX Assets/Weather Board/Open Weather Data Page", false, 20)]
     public static void OpenDataPage()
     {
         Application.OpenURL("https://edx-x11.github.io/E_DX-s-weather-script/");
+    }
+
+    [MenuItem("EDX Assets/Show EDX Assets Folder", false, 100)]
+    public static void ShowFolder()
+    {
+        var folder = AssetDatabase.LoadAssetAtPath<Object>(RootFolder);
+        if (folder != null) { Selection.activeObject = folder; EditorGUIUtility.PingObject(folder); }
+    }
+
+    [MenuItem("EDX Assets/Help and Source (GitHub)", false, 101)]
+    public static void OpenHelp()
+    {
+        Application.OpenURL("https://github.com/Edx-X11/E_DX-s-weather-script#setup-vrchat-world-unity");
+    }
+
+    // ------------------------------------------------------------ folder
+
+    private const string RootFolder = "Assets/EDX Assets";
+    private const string HomeFolder = RootFolder + "/Weather Board";
+    private const string OldFolder = "Assets/EDX/WeatherBoard";
+
+    /// Older versions lived in Assets/EDX/WeatherBoard. Move that folder (same file IDs,
+    /// so scenes and prefabs keep working) instead of leaving two copies of the board.
+    private static void MoveOldFolder()
+    {
+        if (!AssetDatabase.IsValidFolder(OldFolder) || AssetDatabase.IsValidFolder(HomeFolder)) return;
+        if (!AssetDatabase.IsValidFolder(RootFolder)) AssetDatabase.CreateFolder("Assets", "EDX Assets");
+        string error = AssetDatabase.MoveAsset(OldFolder, HomeFolder);
+        if (!string.IsNullOrEmpty(error))
+        {
+            Debug.LogWarning("[EDX Assets] Couldn't move " + OldFolder + " to " + HomeFolder + ": " + error);
+            return;
+        }
+        if (AssetDatabase.FindAssets("", new[] { "Assets/EDX" }).Length == 0) AssetDatabase.DeleteAsset("Assets/EDX");
+        Debug.Log("[EDX Assets] Moved the weather board to " + HomeFolder + ".");
     }
 
     // ------------------------------------------------------------ prefab
@@ -113,7 +149,7 @@ public static class EDXWeatherBoardBuilder
     private static string BoardFolder()
     {
         string scriptPath = FindBoardScriptPath();
-        return scriptPath == null ? "Assets/EDX/WeatherBoard" : Path.GetDirectoryName(scriptPath).Replace('\\', '/');
+        return scriptPath == null ? HomeFolder : Path.GetDirectoryName(scriptPath).Replace('\\', '/');
     }
 
     private static string PrefabPath()
@@ -148,13 +184,13 @@ public static class EDXWeatherBoardBuilder
             PrefabUtility.SaveAsPrefabAsset(root, path, out saved);
             if (!saved)
             {
-                Debug.LogError("[E_DX Weather Board] Couldn't save the prefab at " + path);
-                if (interactive) EditorUtility.DisplayDialog("E_DX Weather Board", "Couldn't save the prefab. Check the Console.", "OK");
+                Debug.LogError("[EDX Assets] Couldn't save the prefab at " + path);
+                if (interactive) EditorUtility.DisplayDialog("EDX Assets: Weather Board", "Couldn't save the prefab. Check the Console.", "OK");
                 return false;
             }
             File.WriteAllText(MarkerPath(), LayoutVersion);
-            Debug.Log("[E_DX Weather Board] " + (replacing ? "Updated" : "Made") + " the prefab: " + path +
-                      ". Drag it into any scene, or use Tools > E_DX > Weather Board > Create Weather Board.");
+            Debug.Log("[EDX Assets] " + (replacing ? "Updated" : "Made") + " the prefab: " + path +
+                      ". Drag it into any scene, or use EDX Assets > Weather Board > Create Weather Board.");
             return true;
         }
         finally
@@ -218,7 +254,7 @@ public static class EDXWeatherBoardBuilder
         UdonBehaviour backing = UdonSharpEditorUtility.GetBackingUdonBehaviour(board);
         if (backing == null || backing.programSource == null)
         {
-            Debug.LogError("[E_DX Weather Board] The Udon program wasn't assigned. Let UdonSharp finish compiling, then try again.");
+            Debug.LogError("[EDX Assets] The Udon program wasn't assigned. Let UdonSharp finish compiling, then try again.");
             Object.DestroyImmediate(root);
             return null;
         }
@@ -288,7 +324,7 @@ public static class EDXWeatherBoardBuilder
         if (script == null)
         {
             if (interactive)
-                EditorUtility.DisplayDialog("E_DX Weather Board", "EDXWeatherBoard.cs wasn't found or has compile errors. Check the Console.", "OK");
+                EditorUtility.DisplayDialog("EDX Assets: Weather Board", "EDXWeatherBoard.cs wasn't found or has compile errors. Check the Console.", "OK");
             return null;
         }
 
@@ -300,7 +336,7 @@ public static class EDXWeatherBoardBuilder
             asset.sourceCsScript = script;
             AssetDatabase.CreateAsset(asset, assetPath);
             AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceSynchronousImport);
-            Debug.Log("[E_DX Weather Board] Created UdonSharp program asset: " + assetPath);
+            Debug.Log("[EDX Assets] Created UdonSharp program asset: " + assetPath);
         }
         UdonSharpCompilerV1.CompileSync();
 

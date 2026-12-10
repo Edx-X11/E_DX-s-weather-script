@@ -104,30 +104,39 @@ The board is a VPM package, `com.edx-x11.weatherboard`, so VCC or ALCOM installs
      ```
 2. **Make a world project.** Create a new **World** project, or pick an existing one, and make sure **VRChat SDK - Worlds** is 3.10.4 or newer.
 3. **Add the package.** In the project's **Manage Project** page, find **E_DX Weather Board** and click **+**. VCC also adds or updates the Worlds SDK if needed.
-4. **Open the project in Unity.** The package copies the board's scripts into `Assets/EDX/WeatherBoard/` and shows a "weather board is installed" message.
+4. **Open the project in Unity.** The package copies the board's scripts into `Assets/EDX Assets/Weather Board/` and shows a "weather board is installed" message.
    - It does this because UdonSharp compiles scripts under `Assets/` with no extra setup. They keep the same file IDs as the `.unitypackage`, so the two install methods are interchangeable.
 5. Continue from **step 3** below.
 
-**Updating:** update the package in VCC. The new scripts are copied in automatically, and if you edited the board's scripts, your versions are backed up to `Assets/EDX/WeatherBoard/Backup~/` first. **Tools → E_DX → Weather Board → Reinstall Board Scripts** does the copy by hand.
+**Updating:** update the package in VCC. The new scripts are copied in automatically, and if you edited the board's scripts, your versions are backed up to `Assets/EDX Assets/Weather Board/Backup~/` first. **EDX Assets → Weather Board → Reinstall Board Scripts** does the copy by hand.
 
-**Removing:** remove the package in VCC, then delete `Assets/EDX/WeatherBoard/`.
+**Removing:** remove the package in VCC, then delete `Assets/EDX Assets/Weather Board/`.
 
 ### Install with the .unitypackage (alternative)
 
 1. **Make a world project.** In VCC or ALCOM, create a new **World** project, or open an existing one, then update the **VRChat SDK - Worlds** package to 3.10.4 or newer.
-2. **Import the board.** With the project open in Unity, double-click `EDX-WeatherBoard.unitypackage`, or drag it into the Project window. Then click **Import**. The files go to `Assets/EDX/WeatherBoard/`.
+2. **Import the board.** With the project open in Unity, double-click `EDX-WeatherBoard.unitypackage`, or drag it into the Project window. Then click **Import**. The files go to `Assets/EDX Assets/Weather Board/`.
 
-### Then, either way
+### Install by dragging the folder in (always works)
+
+If a package won't import, this skips Unity's package importer completely.
+
+1. Unzip `EDX-Assets-folder.zip`. You get a folder called **`EDX Assets`**.
+2. In Unity, drag that **`EDX Assets`** folder from File Explorer onto **Assets** in the Project window.
+3. You should now see `Assets/EDX Assets/Weather Board/` in the Project window.
+
+### Then, any way you installed
 
 3. **Wait for UdonSharp.** The setup tool works by itself when the project opens. It:
    - creates the board's Udon program asset
-   - saves the ready-made prefab **`Assets/EDX/WeatherBoard/EDX Weather Board.prefab`**
+   - saves the ready-made prefab **`Assets/EDX Assets/Weather Board/EDX Weather Board.prefab`**
 
    Watch the Console for `[E_DX Weather Board] Made the prefab`.
+   A new **EDX Assets** menu appears in Unity's top menu bar, next to Window and Help. It holds everything for E_DX's assets.
 4. **Add a board.** Any of these works:
    - **Drag** `EDX Weather Board.prefab` from the Project window into your scene. That's all.
-   - Choose **Tools → E_DX → Weather Board → Create Weather Board**.
-   - Right-click in the Hierarchy and choose **E_DX → Weather Board**.
+   - Choose **EDX Assets → Weather Board → Create Weather Board**.
+   - Right-click in the Hierarchy and choose **EDX Assets → Weather Board**.
 
    All three give you a linked copy of the prefab, so prefab updates reach every board in your scenes.
    - It appears in front of the Scene camera, 1.8 m × 1.2 m.
@@ -345,14 +354,14 @@ Found a security problem? Please open an issue without the details, or contact E
 | Problem | Fix |
 |---|---|
 | **VCC: "E_DX Weather Board" isn't in the package list** | Add the listing first (see [Install with VCC](#install-with-vcc-recommended)). If you just turned on GitHub Pages, wait for the **VRChat weather board data** workflow to finish. |
-| **VCC: the package added, but there's no Tools → E_DX menu** | Wait for Unity to finish compiling. Then check the Console for the "[E_DX Weather Board] installed" line, or use **Reinstall Board Scripts**. |
+| **VCC: the package added, but there's no EDX Assets menu** | Wait for Unity to finish compiling. Then check the Console for the "[E_DX Weather Board] installed" line, or use **Reinstall Board Scripts**. |
 | **The board says "Couldn't load weather"** | The data isn't published yet. In the repo, set **Settings → Pages → Source: GitHub Actions** and run the **VRChat weather board data** workflow. |
 | **"Updated" time stops changing** | GitHub paused the schedule after 60 inactive days. Run the workflow by hand. |
 | **In VRChat, the board shows my time zone's city, not my town** | Turn on **Allow Untrusted URLs** (**Settings → Comfort & Safety**), then press **My location**. |
 | **"My location" shows the wrong place** | It's based on your IP address. A VPN or mobile network can place you elsewhere. |
 | **Unity: "The associated script cannot be loaded"** | UdonSharp hasn't made the program asset yet. Wait for compiling to finish, then use the menu again. |
 | **Unity: the menu says the program asset is still being picked up** | Wait a few seconds and try again. |
-| **Unity: there's no `EDX Weather Board.prefab`** | Use **Tools → E_DX → Weather Board → Rebuild Weather Board Prefab**. |
+| **Unity: there's no `EDX Weather Board.prefab`** | Use **EDX Assets → Weather Board → Rebuild Weather Board Prefab**. |
 | **Unity: I changed the prefab and an update replaced it** | When a new version changes the board's layout, the prefab is rebuilt. Changes you make to the board **in your scene** are kept, so make tweaks there rather than in the prefab. |
 | **Unity: board buttons don't react in VRChat** | The board must stay on the **Default** layer with its **VRC Ui Shape**. The setup tool does this; moving it to the UI layer breaks clicking. |
 | **Don't upgrade the project to Unity 6** | VRChat world uploads must use Unity 2022.3.22f1. |
@@ -371,9 +380,9 @@ E_DX-s-weather-script/
 ├── vrchat/
 │   ├── cities.txt                  the places (first 6 = buttons)
 │   ├── generate_weather_json.py    builds weather.json (run by GitHub Actions)
-│   ├── unity/Assets/EDX/WeatherBoard/
+│   ├── unity/Assets/EDX Assets/Weather Board/
 │   │   ├── EDXWeatherBoard.cs              the Udon board (UdonSharp)
-│   │   └── Editor/EDXWeatherBoardBuilder.cs  Tools → E_DX → Weather Board; builds the prefab
+│   │   └── Editor/EDXWeatherBoardBuilder.cs  EDX Assets → Weather Board; builds the prefab
 │   ├── desktop-app/                Windows app + EDX_X11 signing scripts
 │   ├── terminal/                   Linux terminal app + installer
 │   ├── vpm/com.edx-x11.weatherboard/  the VCC package (installer + package.json)

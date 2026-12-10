@@ -25,7 +25,9 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: EDX-WeatherBoard-Unity
-          path: dist/EDX-WeatherBoard.unitypackage
+          path: |
+            dist/EDX-WeatherBoard.unitypackage
+            dist/EDX-Assets-folder.zip
       - uses: actions/upload-artifact@v4
         with:
           name: EDX-WeatherBoard-VCC

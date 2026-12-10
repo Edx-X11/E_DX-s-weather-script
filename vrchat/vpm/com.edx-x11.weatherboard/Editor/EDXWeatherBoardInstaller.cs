@@ -2,11 +2,11 @@
 // E_DX Weather Board - VCC package installer (by EDX_X11, GPL-3.0)
 //
 // The board's UdonSharp scripts are copied from this package into
-// Assets/EDX/WeatherBoard/, the same place and the same file GUIDs as the
+// Assets/EDX Assets/Weather Board/, the same place and the same file GUIDs as the
 // .unitypackage. Under Assets they compile in Unity's default assembly, which
 // UdonSharp handles with no extra assembly setup. This happens automatically
 // when VCC adds or updates the package. Your own edits to those files are
-// backed up to Assets/EDX/WeatherBoard/Backup~/ before an update replaces them.
+// backed up to Assets/EDX Assets/Weather Board/Backup~/ before an update replaces them.
 #if UNITY_EDITOR
 using System;
 using System.IO;
@@ -18,14 +18,16 @@ using PackageInfo = UnityEditor.PackageManager.PackageInfo;
 [InitializeOnLoad]
 internal static class EDXWeatherBoardInstaller
 {
-    private const string MarkerRelative = "EDX/WeatherBoard/.edx-weatherboard-version";   // dot files are ignored by Unity
+    private const string MarkerRelative = "EDX Assets/Weather Board/.edx-weatherboard-version";   // dot files are ignored by Unity
+    private const string OldFolder = "Assets/EDX/WeatherBoard";
+    private const string HomeFolder = "Assets/EDX Assets/Weather Board";
 
     static EDXWeatherBoardInstaller()
     {
         EditorApplication.delayCall += () => Install(false);
     }
 
-    [MenuItem("Tools/E_DX/Weather Board/Reinstall Board Scripts", false, 40)]
+    [MenuItem("EDX Assets/Weather Board/Reinstall Board Scripts", false, 40)]
     private static void Reinstall()
     {
         Install(true);
@@ -40,15 +42,28 @@ internal static class EDXWeatherBoardInstaller
         string source = Path.Combine(info.resolvedPath, "Installer~", "Assets");
         if (!Directory.Exists(source))
         {
-            Debug.LogError("[E_DX Weather Board] The package is incomplete (Installer~ is missing). Reinstall it from VCC.");
+            Debug.LogError("[EDX Assets] The package is incomplete (Installer~ is missing). Reinstall it from VCC.");
             return;
+        }
+
+        // Older versions used Assets/EDX/WeatherBoard: move it first (keeps file IDs), or the
+        // copy below would put a second board with the same IDs next to it.
+        if (AssetDatabase.IsValidFolder(OldFolder) && !AssetDatabase.IsValidFolder(HomeFolder))
+        {
+            if (!AssetDatabase.IsValidFolder("Assets/EDX Assets")) AssetDatabase.CreateFolder("Assets", "EDX Assets");
+            string moveError = AssetDatabase.MoveAsset(OldFolder, HomeFolder);
+            if (!string.IsNullOrEmpty(moveError))
+            {
+                Debug.LogError("[EDX Assets] Couldn't move " + OldFolder + ": " + moveError + ". Delete it, then use EDX Assets > Weather Board > Reinstall Board Scripts.");
+                return;
+            }
         }
 
         string marker = Path.Combine(Application.dataPath, MarkerRelative);
         string installed = File.Exists(marker) ? File.ReadAllText(marker).Trim() : null;
         if (!force && installed == info.version) return;
 
-        string backupRoot = Path.Combine(Application.dataPath, "EDX", "WeatherBoard", "Backup~", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
+        string backupRoot = Path.Combine(Application.dataPath, "EDX Assets", "Weather Board", "Backup~", DateTime.Now.ToString("yyyyMMdd-HHmmss"));
         int copied = 0, backedUp = 0;
         foreach (string file in Directory.GetFiles(source, "*", SearchOption.AllDirectories).OrderBy(f => f, StringComparer.Ordinal))
         {
@@ -77,12 +92,12 @@ internal static class EDXWeatherBoardInstaller
         AssetDatabase.Refresh();
 
         string what = installed == null ? "installed" : (installed == info.version ? "reinstalled" : $"updated from {installed}");
-        Debug.Log($"[E_DX Weather Board] {info.version} {what}: {copied} file(s) copied to Assets/EDX/WeatherBoard" +
-                  (backedUp > 0 ? $", {backedUp} edited file(s) backed up to Assets/EDX/WeatherBoard/Backup~" : "") + ".");
+        Debug.Log($"[EDX Assets] {info.version} {what}: {copied} file(s) copied to Assets/EDX Assets/Weather Board" +
+                  (backedUp > 0 ? $", {backedUp} edited file(s) backed up to Assets/EDX Assets/Weather Board/Backup~" : "") + ".");
         if (installed == null && copied > 0)
         {
-            EditorUtility.DisplayDialog("E_DX Weather Board",
-                "The weather board is installed.\n\nWhen UdonSharp finishes compiling, drag \"EDX Weather Board.prefab\" from Assets/EDX/WeatherBoard into your scene, or use:\nTools > E_DX > Weather Board > Create Weather Board",
+            EditorUtility.DisplayDialog("EDX Assets: Weather Board",
+                "The weather board is installed.\n\nWhen UdonSharp finishes compiling, drag \"EDX Weather Board.prefab\" from Assets/EDX Assets/Weather Board into your scene, or use the new EDX Assets menu:\nEDX Assets > Weather Board > Create Weather Board",
                 "OK");
         }
     }

@@ -30,7 +30,7 @@ So GitHub fetches the weather on a schedule and publishes one small file. The wo
 ## Add the board to a world
 
 1. Download `EDX-WeatherBoard.unitypackage` from this folder and double-click it with your world project open in Unity.
-2. Choose **Tools → E_DX → Weather Board → Create Weather Board**. The board appears in front of the Scene view camera, 1.8 m × 1.2 m.
+2. Choose **EDX Assets → Weather Board → Create Weather Board**. The board appears in front of the Scene view camera, 1.8 m × 1.2 m.
 3. Move or rotate it where you like. Its back (+Z) should face away from players.
 4. Press Play (ClientSim) or use Build & Test.
 
