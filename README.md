@@ -1,4 +1,4 @@
-# E_DX's Weather Script
+# EDX Live Weather: Multi-Platform (VRChat, Windows and Linux)
 
 **Live weather for VRChat worlds, your Windows desktop and your Linux terminal**, plus the original Python weather checker.
 
@@ -421,7 +421,7 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). In short:
 
 ## Licence and credits
 
-**E_DX's Weather Script** is free and open-source software, © EDX_X11 (E_DX).
+**EDX Live Weather** (formerly E_DX's Weather Script) is free and open-source software, © EDX_X11 (E_DX).
 
 You can redistribute and/or modify it under the terms of the **[GNU General Public License v3.0](LICENSE)**. It's distributed in the hope that it will be useful, but **without any warranty**. See the licence for details.
 

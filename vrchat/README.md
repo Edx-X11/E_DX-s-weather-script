@@ -1,6 +1,6 @@
 # VRChat Weather Board (DLC)
 
-A live weather board for VRChat worlds, built on E_DX's weather script.
+A live weather board for VRChat worlds, part of EDX Live Weather.
 
 ![Weather board](docs/weather-board-mockup.png)
 *artistic mockup*
