@@ -50,7 +50,7 @@ On the board's Inspector you can set:
 
 ## My location
 
-Players see their **own area's** weather automatically when they join. This needs one extra piece: a free Cloudflare Worker, set up with the steps in [`location-worker/`](location-worker/README.md). Paste its URL into **Location Url** on the board.
+Players see their **own area's** weather automatically when they join. This needs one extra piece: a free Cloudflare Worker, set up with the steps in [`location-worker/`](location-worker/README.md). The board already points at E_DX's Worker (`https://edx-weather.m-simpson-unix.workers.dev/`). If you run your own, paste its URL into **Location Url** on the board.
 
 | Player | What they see |
 |---|---|
