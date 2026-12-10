@@ -1,66 +1,101 @@
 import os
 import requests
-import json
 
-def is_command_available(command):
-    return any(os.access(os.path.join(path, command), os.X_OK) for path in os.environ["PATH"].split(os.pathsep))
+HERE = os.path.dirname(os.path.abspath(__file__))
+LOCATIONS_FILE = os.path.join(HERE, "locations.txt")
+API_KEY_FILE = os.path.join(HERE, "api_key.txt")
+API_URL = "https://api.openweathermap.org/data/2.5/weather"
+
+
+def get_api_key():
+    """The key comes from OPENWEATHERMAP_API_KEY, or from api_key.txt next to this script."""
+    key = os.environ.get("OPENWEATHERMAP_API_KEY", "").strip()
+    if not key and os.path.exists(API_KEY_FILE):
+        with open(API_KEY_FILE) as f:
+            key = f.read().strip()
+    return key
+
+
+def load_locations():
+    if not os.path.exists(LOCATIONS_FILE):
+        return []
+    with open(LOCATIONS_FILE) as f:
+        return [line.strip() for line in f if line.strip()]
+
+
+def save_location(location):
+    with open(LOCATIONS_FILE, "a") as f:
+        f.write(location + "\n")
+
 
 def get_weather_data(location, api_key):
-    url = f"http://api.openweathermap.org/data/2.5/weather?q={location}&appid={api_key}&units=metric"
-    response = requests.get(url)
-    data = response.json()
-    return data
+    """Returns (description, temperature) or raises RuntimeError with a readable message."""
+    try:
+        # params= encodes spaces and commas, e.g. "New York,US"
+        response = requests.get(API_URL, params={"q": location, "appid": api_key, "units": "metric"}, timeout=10)
+        data = response.json()
+    except (requests.RequestException, ValueError) as e:
+        raise RuntimeError(f"Couldn't reach OpenWeatherMap: {e}")
+    if response.status_code != 200 or "weather" not in data or "main" not in data:
+        raise RuntimeError(data.get("message", f"HTTP {response.status_code}") if isinstance(data, dict) else "bad reply")
+    return data["weather"][0]["description"], data["main"]["temp"]
+
+
+def show_weather(location, api_key):
+    try:
+        description, temperature = get_weather_data(location, api_key)
+        print(f"Current weather in {location}: {description}, Temperature: {temperature}°C")
+        return True
+    except RuntimeError as e:
+        print(f"Error fetching weather for {location}: {e}")
+        return False
+
 
 def main():
     print("Welcome to Weather Checker!")
     print("---------------------------")
 
-    if not is_command_available("jq"):
-        print("Error: 'jq' is required but not installed. Please install it.")
-        return
-
-    api_key = os.environ.get("OPENWEATHERMAP_API_KEY")
+    api_key = get_api_key()
     if not api_key:
-        print("Error: OPENWEATHERMAP_API_KEY environment variable is not set. Please set your API key.")
+        print("Error: no API key. Set OPENWEATHERMAP_API_KEY, or put your key in", API_KEY_FILE)
         return
 
-    locations = []
-    locations_file = "locations.txt"
-    if os.path.exists(locations_file):
-        with open(locations_file, "r") as file:
-            locations = [line.strip() for line in file]
+    locations = load_locations()
 
     print("Do you want to add a new location or choose from existing locations?")
     print("1. Add a new location")
     print("2. Choose from existing locations")
-
-    choice = input("Enter your choice (1/2): ")
+    choice = input("Enter your choice (1/2): ").strip()
 
     if choice == "1":
-        new_location = input("Enter the new location: ")
-        locations.append(new_location)
-        with open(locations_file, "a") as file:
-            file.write(new_location + "\n")
-    elif choice == "2":
-        print("Existing locations:")
-        for index, location in enumerate(locations, start=1):
-            print(f"{index}. {location}")
-
-        location_choice = int(input("Enter the number of the location you want to choose: ")) - 1
-        chosen_location = locations[location_choice]
-
-        weather_data = get_weather_data(chosen_location, api_key)
-        if "weather" in weather_data and "main" in weather_data:
-            weather_description = weather_data["weather"][0]["description"]
-            temperature = weather_data["main"]["temp"]
-            print(f"Current weather in {chosen_location}: {weather_description}, Temperature: {temperature}°C")
+        new_location = input("Enter the new location: ").strip()
+        if not new_location:
+            print("No location entered.")
         else:
-            print("Error fetching weather data. Please try again later.")
+            # Only remember places OpenWeatherMap actually knows
+            if show_weather(new_location, api_key) and new_location not in locations:
+                save_location(new_location)
+    elif choice == "2":
+        if not locations:
+            print("No saved locations yet. Choose 1 to add one.")
+        else:
+            print("Existing locations:")
+            for index, location in enumerate(locations, start=1):
+                print(f"{index}. {location}")
+            pick = input("Enter the number of the location you want to choose: ").strip()
+            if pick.isdigit() and 1 <= int(pick) <= len(locations):
+                show_weather(locations[int(pick) - 1], api_key)
+            else:
+                print("That isn't one of the listed numbers.")
     else:
         print("Invalid choice. Exiting.")
 
     print("Thanks for using Weather Checker!")
 
+
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (KeyboardInterrupt, EOFError):
+        print()
 #egg122
