@@ -1,6 +1,6 @@
 {
   "name": "edx-live-weather-windows",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "license": "GPL-3.0-only",
   "description": "Builds the EDX Live Weather Windows app (.exe and .msi) with Tauri",

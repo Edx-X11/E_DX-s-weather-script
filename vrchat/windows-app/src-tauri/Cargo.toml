@@ -1,6 +1,6 @@
 [package]
 name = "edx-live-weather"
-version = "1.0.0"
+version = "1.0.1"
 description = "EDX Live Weather for Windows"
 authors = ["EDX_X11"]
 license = "GPL-3.0-only"
