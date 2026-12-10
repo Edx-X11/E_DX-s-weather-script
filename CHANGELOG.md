@@ -1,0 +1,102 @@
+# Changelog
+
+Everything notable in E_DX's Weather Script. Open source under the [GNU GPL v3.0](LICENSE), by EDX_X11.
+
+## Weather Board 1.0.0 (VRChat, Windows, Linux): 10 December 2026
+
+The weather script grows from a single Python app into live weather for **VRChat worlds**, the **Windows desktop** and the **Linux terminal**. All three boards share one look (the Blood Moon colours), the same places and the same data.
+
+### VRChat weather board
+
+**On the board:**
+- Live weather for a VRChat world: current temperature, feels-like, humidity, wind, today's high and low, and the place's local time.
+- A 3-day forecast, with accent colours that follow the weather.
+- Buttons for 6 places, plus **My location**, **Refresh** and **°C/°F**.
+
+**My location:**
+- **Untrusted URLs on:** players see their own town or region automatically when they join, via a free Cloudflare Worker.
+- **Untrusted URLs off:** players get the place whose time zone matches their clock, plus a message saying where to turn the setting on.
+- **Coverage:** 48 places cover every time zone in use. The worst gap is 30 minutes.
+
+**How it works:**
+- **Not synced:** each player picks their own place, so there's nothing to sync and nothing to break for late joiners. It works in public instances.
+- **Ready-made prefab:** `EDX Weather Board.prefab`. Drag it into any scene.
+- **Setup tool:** a top-level **EDX Assets** menu (**EDX Assets → Weather Board → Create / Rebuild prefab / Show prefab / Open data page**). It creates the Udon program, builds or updates the prefab, and waits for UdonSharp by itself instead of asking you to retry.
+- **Install location:** everything lives in `Assets/EDX Assets/Weather Board/`. Older installs at `Assets/EDX/WeatherBoard` are moved automatically, keeping their file IDs.
+
+**Install options (pick one):**
+- **VCC package** `com.edx-x11.weatherboard`: add `https://edx-x11.github.io/E_DX-s-weather-script/vpm.json` to VCC or ALCOM, or use the **Add to VCC** button on the project's GitHub Pages site.
+- **`EDX-WeatherBoard.unitypackage`**
+- **`EDX-Assets-folder.zip`:** drag the folder into Unity. No package importer involved.
+
+**Requirements:** Unity **2022.3.22f1** (not Unity 6) and VRChat Worlds SDK **3.10.4+**. It was tested in-world with 3.10.6. UdonSharp comes with the SDK. Nothing else is needed: no VRCFury, no TextMeshPro setup.
+
+### Weather data (GitHub Actions and Pages)
+
+- **`vrchat/generate_weather_json.py`:** builds one small `weather.json` for up to 48 places in `vrchat/cities.txt`, with 3-day forecasts and each place's time zone. It uses only Python's standard library.
+- **Data sources:** [Open-Meteo](https://open-meteo.com/) (free, no key). OpenWeatherMap is used for current conditions if an `OPENWEATHERMAP_API_KEY` secret is set.
+- **Publishing:** the workflow publishes the data to GitHub Pages every 30 minutes, together with the VCC listing. `github.io` is on VRChat's trusted list.
+- **Places:** Glasgow is first in `cities.txt`, so it gets the first button.
+
+### "My location" Worker (Cloudflare, free)
+
+- **What it does:** `vrchat/location-worker/worker.js` works out the visitor's approximate area from Cloudflare's IP lookup and returns that area's weather.
+- **Privacy:** it stores nothing and never passes the IP on.
+- **Load:** answers are cached per ~11 km area, so nearby players share one Open-Meteo call.
+- **Requests:** it only accepts GET and HEAD.
+- **Setup:** there's a guide that includes Cloudflare sign-up.
+
+### Windows desktop app
+
+- **The board as a desktop app:** it opens in Microsoft Edge's app mode (its own window and icon, no install), with the same layout, colours and data.
+- **Shortcuts:** `Create Shortcut.cmd` makes Desktop and Start-menu shortcuts.
+- **Signing as EDX_X11:**
+  - `Sign App.cmd` creates a code-signing certificate on your PC, with a non-exportable key, and signs the app's script.
+  - After that the script runs under **AllSigned**, so if anyone changes it, Windows refuses to run it.
+  - The certificate is self-made, so only your PC trusts it.
+
+### Linux terminal app
+
+- **The board in your terminal:** `edx-weather`. It has big-digit temperatures, forecast cards, place buttons and keys (**1-6**, **m**, **r**, **u**, **q**).
+- **`edx-weather --once`:** prints the board once, for example under gromfetch in `~/.bashrc`.
+- **Requirements:** `python3` only. `install.sh` installs and uninstalls it.
+
+### Security
+
+- **Remote data is checked everywhere:**
+  - Text is stripped of control and text-direction characters and length-limited.
+  - Numbers must be real and within sane ranges.
+  - Weather types come from a fixed list.
+- **Unity:** rich-text tags in the data can't restyle the board.
+- **Windows:**
+  - A Content-Security-Policy allows only the page's own script (pinned by SHA-256) and the 3 weather hosts.
+  - Requests have a 15 s timeout and a 256 KB size cap, and redirects aren't followed.
+  - The app runs in its own Edge profile with extensions off.
+  - The shortcut maker checks `index.html`'s fingerprint, and that Edge is genuinely signed by Microsoft.
+- **Linux:** HTTPS only, no redirects. Terminal escape codes are stripped, so a bad reply can't control your terminal.
+- **Tested** against deliberately hostile replies on Windows and Linux.
+
+### Building and project
+
+- **`python3 vrchat/build.py all`** builds everything: the Unity package, the VCC package and listing (byte-reproducible), the Windows zip and the Linux tarball, plus `SHA256SUMS`. The **Build weather apps** workflow does the same on every change.
+- **Docs and licence:**
+  - A full README with setup for every platform, a `CONTRIBUTING.md`, and a GPL-3.0 notice in every source file.
+  - The Open-Meteo credit is shown next to the data, as their CC BY 4.0 licence requires.
+
+### Fixes from the first in-world test
+
+- **Temperature:** the big temperature was shrunk by Unity's Best Fit. It now keeps its full size.
+- **Background:** the board's background is now solid, so nothing shows through.
+- **Status message:** it now says clearly when the weather list isn't published yet.
+- **Packaging:** the `.unitypackage` now matches Unity's own layout, and a drag-in folder zip was added because one import silently did nothing.
+
+### Known limits
+
+- **Not tested yet:** the Windows PowerShell scripts (signing, shortcuts), installing through VCC, and Quest/Android.
+- **"My location" accuracy:** it's based on the IP address. With a VPN it shows the VPN's location. In VRChat it needs **Allow Untrusted URLs**.
+- **Scheduled runs:** GitHub pauses scheduled workflows after 60 days without repo activity.
+
+## Earlier
+
+- **Weather checker fixes and README** (#1): the code was added to the repo, crashes were fixed, the API key moved to `api_key.txt`, and the README was rewritten.
+- **Original release:** the PyQt5 and terminal weather checkers using OpenWeatherMap.

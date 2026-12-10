@@ -1,3 +1,4 @@
+# Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 """Builds weather.json for E_DX's VRChat weather board.
 
 VRChat worlds can't call weather APIs themselves: Udon can't build URLs at
@@ -187,7 +188,8 @@ def main():
         "version": 1,
         "updated": now.strftime("%d %b %H:%M UTC"),
         "updated_unix": int(now.timestamp()),
-        "source": "OpenWeatherMap + Open-Meteo" if owm_key else "Open-Meteo",
+        # Open-Meteo data is CC BY 4.0: this credit is shown next to the data on every board
+        "source": "Weather data by OpenWeatherMap & Open-Meteo.com" if owm_key else "Weather data by Open-Meteo.com",
         "cities": cities,
     }
     os.makedirs(os.path.dirname(os.path.abspath(out_file)), exist_ok=True)

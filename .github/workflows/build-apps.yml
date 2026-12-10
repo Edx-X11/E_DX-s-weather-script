@@ -1,0 +1,48 @@
+# Builds E_DX Weather for Unity, Windows and Linux and attaches the files to the run
+# (Actions -> Build weather apps -> a run -> Artifacts).
+name: Build weather apps
+
+on:
+  push:
+    branches: [main]
+    paths: ["vrchat/**", ".github/workflows/build-apps.yml"]
+  pull_request:
+    paths: ["vrchat/**", ".github/workflows/build-apps.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the Windows security fingerprints are up to date
+        run: python3 vrchat/build.py check
+      - name: Build Unity, Windows and Linux
+        run: python3 vrchat/build.py all
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EDX-WeatherBoard-Unity
+          path: |
+            dist/EDX-WeatherBoard.unitypackage
+            dist/EDX-Assets-folder.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EDX-WeatherBoard-VCC
+          path: |
+            dist/vpm.json
+            dist/vpm/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EDX-Weather-Windows
+          path: dist/EDX-Weather-Windows.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: edx-weather-linux
+          path: dist/edx-weather-linux.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHA256SUMS
+          path: dist/SHA256SUMS

@@ -1,3 +1,4 @@
+// Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 // E_DX Weather Board: "your location" worker (Cloudflare Workers, free plan).
 //
 // A VRChat world loads this URL when a player joins. Cloudflare already knows
@@ -34,6 +35,7 @@ function json(body, status = 200) {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",          // per-player answer: no shared caching downstream
       "access-control-allow-origin": "*",
+      "x-content-type-options": "nosniff",
     },
   });
 }
@@ -55,6 +57,10 @@ async function weatherFor(lat, lon) {
 
 export default {
   async fetch(request, env, ctx) {
+    // Read-only: anything other than GET/HEAD is refused
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
+    }
     const cf = request.cf || {};
     const lat = parseFloat(cf.latitude);
     const lon = parseFloat(cf.longitude);
@@ -116,7 +122,7 @@ export default {
       version: 1,
       updated: `${pad(now.getUTCDate())} ${months[now.getUTCMonth()]} ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())} UTC`,
       updated_unix: Math.floor(now.getTime() / 1000),
-      source: "Open-Meteo",
+      source: "Weather data by Open-Meteo.com",   // CC BY 4.0 credit, shown next to the data
       precise: true,
       cities: [city],
     });

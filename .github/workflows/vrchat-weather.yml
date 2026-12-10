@@ -1,5 +1,6 @@
-# Publishes weather.json for the VRChat weather board to GitHub Pages:
-#   https://edx-x11.github.io/E_DX-s-weather-script/weather.json
+# Publishes to GitHub Pages (https://edx-x11.github.io/E_DX-s-weather-script/):
+#   weather.json  - data for the VRChat board and the desktop/terminal apps
+#   vpm.json + vpm/*.zip - the VRChat Creator Companion (VCC) package listing
 # One-time setup: Settings > Pages > Source: "GitHub Actions".
 # Optional: add an OPENWEATHERMAP_API_KEY repository secret to use
 # OpenWeatherMap for current conditions (Open-Meteo is used otherwise).
@@ -14,6 +15,10 @@ on:
     paths:
       - "vrchat/cities.txt"
       - "vrchat/generate_weather_json.py"
+      - "vrchat/unity/**"
+      - "vrchat/vpm/**"
+      - "vrchat/build.py"
+      - "vrchat/pages/**"
       - ".github/workflows/vrchat-weather.yml"
 
 permissions:
@@ -37,6 +42,11 @@ jobs:
           mkdir -p _site
           python3 vrchat/generate_weather_json.py vrchat/cities.txt _site/weather.json
           cp vrchat/pages/index.html _site/index.html
+      - name: Build the VCC package listing
+        run: |
+          python3 vrchat/build.py vpm
+          cp dist/vpm.json _site/vpm.json
+          cp -r dist/vpm _site/vpm
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

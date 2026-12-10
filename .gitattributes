@@ -3,3 +3,5 @@
 *.ico binary
 *.png binary
 *.unitypackage binary
+# Byte-exact: Create-Shortcut.ps1 checks its SHA-256
+vrchat/desktop-app/index.html -text

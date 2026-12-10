@@ -1,8 +1,9 @@
+// Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 // E_DX Weather Board: the VRChat "DLC" for E_DX's weather script.
 //
 // Loads weather.json (built every 30 minutes by GitHub Actions, served by
 // GitHub Pages, which VRChat trusts) and shows it on a world-space canvas.
-// Build the board with Tools > E_DX > Weather Board > Create Weather Board.
+// Build the board with EDX Assets > Weather Board > Create Weather Board.
 //
 // Everything is local: each player picks their own place, so nothing is synced.
 //
@@ -88,6 +89,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     private bool _locationFailed;
     private float _lastLocationTime = -1000f;
     private bool _retryPending;
+    private bool _notPublished;
     private float _lastLoadTime = -1000f;
     private int _selectedOffsetMin;
 
@@ -167,6 +169,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
 
         _cities = citiesToken.DataList;
         _hasData = true;
+        _notPublished = false;
 
         // Until "My location" answers (or if it can't), show the place in the player's time zone
         if (startNearMe && !_autoPicked && !_hasMyCity)
@@ -193,7 +196,9 @@ public class EDXWeatherBoard : UdonSharpBehaviour
             _OnLocationFailed();
             return;
         }
-        _OnLoadFailed("error " + result.ErrorCode + ": " + result.Error);
+        // 404: weather.json isn't on GitHub Pages yet (or the Weather Url is wrong)
+        _notPublished = result.ErrorCode == 404;
+        _OnLoadFailed(_notPublished ? "the weather list isn't published yet" : "error " + result.ErrorCode + ": " + result.Error);
     }
 
     private void _OnLocationLoaded(string text)
@@ -235,9 +240,10 @@ public class EDXWeatherBoard : UdonSharpBehaviour
 
     private void _OnLoadFailed(string reason)
     {
-        _SetStatus(_hasData
-            ? "Couldn't refresh (" + reason + "). Showing the last data."
-            : "Couldn't load weather (" + reason + "). Retrying in a minute.");
+        if (_hasData) _SetStatus("Couldn't refresh (" + reason + "). Showing the last data.");
+        else if (_hasMyCity && _notPublished) _SetStatus("Showing your location. The other places appear once the weather list is published.");
+        else if (_hasMyCity) _SetStatus("Showing your location. Couldn't load the other places (" + reason + "), retrying in a minute.");
+        else _SetStatus("Couldn't load weather (" + reason + "). Retrying in a minute.");
         if (!_retryPending)
         {
             _retryPending = true;

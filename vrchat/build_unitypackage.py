@@ -1,3 +1,4 @@
+# Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 """Packs vrchat/unity/Assets into EDX-WeatherBoard.unitypackage (no Unity needed).
 
 A .unitypackage is a gzipped tar with one folder per asset, named by the
@@ -13,6 +14,14 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.join(HERE, "unity")
 OUT = os.path.join(HERE, "EDX-WeatherBoard.unitypackage")
+
+
+def add_dir(tar, name):
+    info = tarfile.TarInfo(name)
+    info.type = tarfile.DIRTYPE
+    info.mode = 0o755
+    info.mtime = int(time.time())
+    tar.addfile(info)
 
 
 def add_bytes(tar, name, data):
@@ -36,12 +45,15 @@ def main():
             guid = re.search(r"^guid: ([0-9a-f]{32})$", open(meta).read(), re.M).group(1)
             entries.append((rel, full, meta, guid))
 
-    with tarfile.open(OUT, "w:gz") as tar:
+    # Laid out like Unity's own exports: plain GNU tar, a folder entry per GUID,
+    # then asset, asset.meta and pathname (Unity's importer can be picky).
+    with tarfile.open(OUT, "w:gz", format=tarfile.GNU_FORMAT) as tar:
         for rel, full, meta, guid in entries:
-            add_bytes(tar, f"{guid}/pathname", rel.encode())
-            add_bytes(tar, f"{guid}/asset.meta", open(meta, "rb").read())
+            add_dir(tar, f"{guid}/")
             if os.path.isfile(full):
                 add_bytes(tar, f"{guid}/asset", open(full, "rb").read())
+            add_bytes(tar, f"{guid}/asset.meta", open(meta, "rb").read())
+            add_bytes(tar, f"{guid}/pathname", rel.encode())
     print(f"Wrote {OUT} ({os.path.getsize(OUT)} bytes, {len(entries)} assets)")
     for rel, *_ in entries:
         print("  " + rel)

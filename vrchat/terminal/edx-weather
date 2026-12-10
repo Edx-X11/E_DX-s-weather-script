@@ -1,0 +1,494 @@
+#!/usr/bin/env python3
+# Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
+"""E_DX Weather for the Linux terminal, by EDX_X11.
+
+The VRChat weather board in your terminal: same layout, colours, places and data
+(your Cloudflare worker for "My location", weather.json on GitHub Pages for the
+places, Open-Meteo directly until that's published). Standard library only.
+
+Keys: 1-6 places, m My location, r Refresh, u °C/°F, q Quit.
+Run with --once to print it a single time (for scripts and shell start-up).
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import select
+import shutil
+import signal
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+VERSION = "1.0"
+WORKER = "https://edx-weather.m-simpson-unix.workers.dev/"
+PAGES = "https://edx-x11.github.io/E_DX-s-weather-script/weather.json"
+FALLBACK = [("Glasgow", "GB", 55.8642, -4.2518), ("London", "GB", 51.5074, -0.1278), ("New York", "US", 40.7128, -74.006),
+            ("Tokyo", "JP", 35.6762, 139.6503), ("Sydney", "AU", -33.8688, 151.2093), ("Los Angeles", "US", 34.0522, -118.2437)]
+WMO = {0: ("Clear sky", "clear"), 1: ("Mostly clear", "clear"), 2: ("Partly cloudy", "cloud"), 3: ("Overcast", "cloud"),
+       45: ("Fog", "fog"), 48: ("Freezing fog", "fog"), 51: ("Light drizzle", "rain"), 53: ("Drizzle", "rain"),
+       55: ("Heavy drizzle", "rain"), 56: ("Freezing drizzle", "rain"), 57: ("Freezing drizzle", "rain"),
+       61: ("Light rain", "rain"), 63: ("Rain", "rain"), 65: ("Heavy rain", "rain"), 66: ("Freezing rain", "rain"),
+       67: ("Freezing rain", "rain"), 71: ("Light snow", "snow"), 73: ("Snow", "snow"), 75: ("Heavy snow", "snow"),
+       77: ("Snow grains", "snow"), 80: ("Light showers", "rain"), 81: ("Showers", "rain"), 82: ("Violent showers", "rain"),
+       85: ("Snow showers", "snow"), 86: ("Heavy snow showers", "snow"), 95: ("Thunderstorm", "storm"),
+       96: ("Thunderstorm, hail", "storm"), 97: ("Heavy thunderstorm", "storm"), 99: ("Thunderstorm, hail", "storm")}
+DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+REFRESH_SECONDS = 15 * 60
+TIMEOUT = 15
+MAX_BYTES = 256 * 1024
+SETTINGS = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "edx-weather", "settings.json")
+
+# The board's colours (EDXWeatherBoard.cs / the desktop app)
+ROSE, INK, DIM, BTN, BTN_ON = (0xE7, 0xA3, 0xAD), (0xF1, 0xDF, 0xE3), (0xB9, 0xA0, 0xA7), (0x33, 0x1A, 0x26), (0xC4, 0x6B, 0x78)
+ICON_COLOURS = {"clear": (0xF0, 0xA3, 0x59), "night": (0x8C, 0x6B, 0xC7), "cloud": (0x9E, 0x8C, 0x99), "rain": (0x66, 0x94, 0xD9),
+                "snow": (0xE0, 0xE6, 0xF5), "storm": (0xC4, 0x54, 0x78), "fog": (0xB3, 0xAB, 0xA8)}
+ICONS = set(ICON_COLOURS) - {"night"}
+
+BIG = {  # 5-row block digits for the temperature
+    "0": ["██████", "██  ██", "██  ██", "██  ██", "██████"], "1": ["  ██  ", "████  ", "  ██  ", "  ██  ", "██████"],
+    "2": ["██████", "    ██", "██████", "██    ", "██████"], "3": ["██████", "    ██", " █████", "    ██", "██████"],
+    "4": ["██  ██", "██  ██", "██████", "    ██", "    ██"], "5": ["██████", "██    ", "██████", "    ██", "██████"],
+    "6": ["██████", "██    ", "██████", "██  ██", "██████"], "7": ["██████", "    ██", "   ██ ", "  ██  ", "  ██  "],
+    "8": ["██████", "██  ██", "██████", "██  ██", "██████"], "9": ["██████", "██  ██", "██████", "    ██", "██████"],
+    "-": ["      ", "      ", "██████", "      ", "      "], "°": ["████", "█  █", "████", "    ", "    "],
+}
+
+# ---------------------------------------------------------------- safety: everything from the network is checked
+
+_UNSAFE = re.compile("[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁦-⁩]")
+
+
+def clean(value, limit=40):
+    """Text from the network, made harmless: no escape codes (which could control your
+    terminal), no other control or text-direction characters, and a length cap."""
+    return _UNSAFE.sub("", value).strip()[:limit] if isinstance(value, str) else ""
+
+
+def num(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return value if value == value and abs(value) < 10000 else None   # rejects NaN, inf, absurd values
+
+
+def clean_city(c):
+    if not isinstance(c, dict):
+        return None
+    off = c.get("utc_offset_min")
+    fc = c.get("forecast") if isinstance(c.get("forecast"), list) else []
+    days = []
+    for f in fc[:3]:
+        if isinstance(f, dict):
+            days.append({"day": clean(f.get("day"), 3), "desc": clean(f.get("desc")),
+                         "icon": f.get("icon") if f.get("icon") in ICONS else "cloud",
+                         "high_c": num(f.get("high_c")), "low_c": num(f.get("low_c"))})
+    return {"name": clean(c.get("name")) or "Unknown", "country": clean(c.get("country"), 3),
+            "temp_c": num(c.get("temp_c")), "feels_c": num(c.get("feels_c")), "humidity": num(c.get("humidity")),
+            "wind_kph": num(c.get("wind_kph")), "desc": clean(c.get("desc")),
+            "icon": c.get("icon") if c.get("icon") in ICONS else "cloud", "is_day": c.get("is_day") is not False,
+            "utc_offset_min": off if isinstance(off, int) and not isinstance(off, bool) and abs(off) <= 900 else None,
+            "high_c": num(c.get("high_c")), "low_c": num(c.get("low_c")), "forecast": days}
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None   # never follow a redirect to somewhere else
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def get_json(url):
+    if not url.startswith("https://"):
+        raise ValueError("only https is allowed")
+    req = urllib.request.Request(url, headers={"User-Agent": f"edx-weather-terminal/{VERSION}", "Accept": "application/json"})
+    with _OPENER.open(req, timeout=TIMEOUT) as res:
+        if res.status != 200:
+            raise urllib.error.HTTPError(url, res.status, "unexpected status", res.headers, None)
+        body = res.read(MAX_BYTES + 1)
+    if len(body) > MAX_BYTES:
+        raise ValueError("reply too large")
+    return json.loads(body.decode("utf-8"))
+
+
+# ---------------------------------------------------------------- data
+
+def from_open_meteo(om, name, country):
+    om = om if isinstance(om, dict) else {}
+    cur, d = om.get("current") or {}, om.get("daily") or {}
+    desc, icon = WMO.get(cur.get("weather_code"), ("Unknown", "cloud"))
+    times = d.get("time") or []
+    forecast = []
+    for i in range(1, min(len(times), 4)):
+        try:
+            fd, fi = WMO.get(d["weather_code"][i], ("Unknown", "cloud"))
+            forecast.append({"day": DAYS[dt.date.fromisoformat(times[i]).weekday()], "desc": fd, "icon": fi,
+                             "high_c": d["temperature_2m_max"][i], "low_c": d["temperature_2m_min"][i]})
+        except (KeyError, IndexError, TypeError, ValueError):
+            break
+    first = lambda key: (d.get(key) or [None])[0]
+    return {"name": name, "country": country, "temp_c": cur.get("temperature_2m"), "feels_c": cur.get("apparent_temperature"),
+            "humidity": cur.get("relative_humidity_2m"), "wind_kph": cur.get("wind_speed_10m"), "desc": desc, "icon": icon,
+            "is_day": cur.get("is_day") != 0, "utc_offset_min": int(om.get("utc_offset_seconds") or 0) // 60,
+            "high_c": first("temperature_2m_max"), "low_c": first("temperature_2m_min"), "forecast": forecast}
+
+
+class Weather:
+    def __init__(self):
+        self.cities, self.updated, self.source = [], "", ""
+        self.my, self.my_failed = None, False
+        self.cities_failed = False
+
+    def load_cities(self):
+        try:
+            data = get_json(PAGES)
+            places = [p for p in map(clean_city, (data.get("cities") or [])[:48]) if p] if isinstance(data, dict) else []
+            if not places:
+                raise ValueError("no places")
+            self.cities, self.updated, self.source = places, clean(data.get("updated")), clean(data.get("source"))
+        except (OSError, ValueError, AttributeError):
+            # weather.json isn't published yet: ask Open-Meteo for the 6 places in one call
+            q = urllib.parse.urlencode({
+                "latitude": ",".join(str(c[2]) for c in FALLBACK), "longitude": ",".join(str(c[3]) for c in FALLBACK),
+                "current": "temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code,is_day",
+                "daily": "weather_code,temperature_2m_max,temperature_2m_min", "forecast_days": 4, "timezone": "auto"})
+            data = get_json("https://api.open-meteo.com/v1/forecast?" + q)
+            data = data if isinstance(data, list) else [data]
+            self.cities = [p for p in (clean_city(from_open_meteo(om, *FALLBACK[i][:2])) for i, om in enumerate(data[:6])) if p]
+            self.source = "Weather data by Open-Meteo.com"   # CC BY 4.0 credit
+            self.updated = dt.datetime.now(dt.timezone.utc).strftime("%d %b %H:%M UTC")
+
+    def load_me(self):
+        try:
+            data = get_json(WORKER)
+            place = clean_city((data.get("cities") or [None])[0]) if isinstance(data, dict) else None
+            if not place:
+                raise ValueError("no place")
+            self.my, self.my_failed = place, False
+        except (OSError, ValueError, AttributeError, IndexError):
+            self.my_failed = True
+
+    def refresh(self):
+        self.load_me()
+        try:
+            self.load_cities()
+            self.cities_failed = False
+        except (OSError, ValueError, AttributeError):
+            self.cities_failed = True
+
+    def nearest(self):
+        """Same rule as the board: the place whose UTC offset is closest to this computer's clock."""
+        mine = int(dt.datetime.now().astimezone().utcoffset().total_seconds() // 60)
+        best, best_key = 0, None
+        for i, c in enumerate(self.cities):
+            if c["utc_offset_min"] is None:
+                continue
+            raw = abs(c["utc_offset_min"] - mine)
+            diff = raw % 1440
+            key = (min(diff, 1440 - diff), raw)
+            if best_key is None or key < best_key:
+                best, best_key = i, key
+        return best
+
+
+# ---------------------------------------------------------------- settings
+
+def load_settings():
+    try:
+        with open(SETTINGS, encoding="utf-8") as f:
+            s = json.load(f)
+    except (OSError, ValueError):
+        return "me", False
+    sel = s.get("sel") if isinstance(s, dict) else None
+    if not (sel == "me" or (isinstance(sel, int) and not isinstance(sel, bool) and 0 <= sel < 6)):
+        sel = "me"
+    return sel, (isinstance(s, dict) and s.get("fahrenheit") is True)
+
+
+def save_settings(sel, fahrenheit):
+    try:
+        os.makedirs(os.path.dirname(SETTINGS), mode=0o700, exist_ok=True)
+        tmp = SETTINGS + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump({"sel": sel, "fahrenheit": fahrenheit}, f)
+        os.replace(tmp, SETTINGS)
+    except OSError:
+        pass
+
+
+# ---------------------------------------------------------------- drawing
+
+class Paint:
+    def __init__(self, enabled):
+        self.enabled = enabled
+        self.true = os.environ.get("COLORTERM", "").lower() in ("truecolor", "24bit")
+
+    def _code(self, rgb, bg=False):
+        r, g, b = rgb
+        if self.true:
+            return f"{48 if bg else 38};2;{r};{g};{b}"
+        idx = 16 + 36 * round(r / 255 * 5) + 6 * round(g / 255 * 5) + round(b / 255 * 5)
+        return f"{48 if bg else 38};5;{idx}"
+
+    def __call__(self, text, fg=None, bg=None, bold=False):
+        if not self.enabled or not text:
+            return text
+        codes = (["1"] if bold else []) + ([self._code(fg)] if fg else []) + ([self._code(bg, True)] if bg else [])
+        return f"\x1b[{';'.join(codes)}m{text}\x1b[0m" if codes else text
+
+
+def vlen(s):
+    return len(re.sub(r"\x1b\[[0-9;]*m", "", s))
+
+
+def fit(s, width):
+    """Shortens plain text to width with an ellipsis."""
+    return s if len(s) <= width else s[: max(0, width - 1)] + "…"
+
+
+def temp(c, fahrenheit):
+    if c is None:
+        return "--"
+    return f"{round(c * 9 / 5 + 32 if fahrenheit else c)}°"
+
+
+def big(text):
+    rows = ["", "", "", "", ""]
+    for ch in text:
+        glyph = BIG.get(ch, BIG["-"])
+        rows = [r + g + " " for r, g in zip(rows, glyph)]
+    return rows
+
+
+def render(w, sel, fahrenheit, status, paint, cols, interactive):
+    width = max(60, min(cols, 110))
+    c = w.my if sel == "me" and w.my else (w.cities[sel] if isinstance(sel, int) and sel < len(w.cities) else None)
+    icon = (c["icon"] if c else "cloud")
+    accent_rgb = ICON_COLOURS["night"] if c and icon == "clear" and not c["is_day"] else ICON_COLOURS[icon]
+    bar = paint("▌", accent_rgb)
+    inner = width - 3
+    out = []
+
+    def line(text=""):
+        out.append(f"{bar} {text}")
+
+    title = paint("E_DX WEATHER", ROSE, bold=True)
+    upd = fit(f"Updated {w.updated}  ·  {w.source}", inner - 14) if w.updated else ""
+    line(title + " " * max(1, inner - 12 - len(upd)) + paint(upd, DIM))
+    line()
+    if not c:
+        line(paint("No connection" if w.cities_failed and not w.my else "Loading...", INK, bold=True))
+        line()
+        line(paint(status or "Can't reach the weather services. Check your internet connection.", DIM))
+        return "\n".join(out)
+
+    line(paint(fit(c["name"] + (", " + c["country"] if c["country"] else ""), inner), INK, bold=True))
+    line()
+    rows = big(temp(c["temp_c"], fahrenheit))
+    if c["utc_offset_min"] is not None:
+        local = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=c["utc_offset_min"])).strftime("%H:%M")
+        clock = f"Local time {local}"
+    else:
+        clock = ""
+    side = [paint(c["desc"], ROSE, bold=True), "",
+            paint(f"H {temp(c['high_c'], fahrenheit)}   L {temp(c['low_c'], fahrenheit)}", INK), "", paint(clock, DIM)]
+    tw = max(len(r) for r in rows)
+    for r, s in zip(rows, side):
+        line(paint(r.ljust(tw), INK) + "   " + s)
+    line()
+    wind = "--" if c["wind_kph"] is None else (f"{round(c['wind_kph'] * 0.621371)} mph" if fahrenheit else f"{round(c['wind_kph'])} km/h")
+    hum = "--" if c["humidity"] is None else f"{round(c['humidity'])}%"
+    line(paint(f"Feels {temp(c['feels_c'], fahrenheit)}   Humidity {hum}   Wind {wind}", INK))
+    line()
+
+    # forecast cards
+    cw = (inner - 4) // 3
+    cards = []
+    for i in range(3):
+        f = c["forecast"][i] if i < len(c["forecast"]) else None
+        top = paint("▀" * cw, ICON_COLOURS[f["icon"]] if f else ROSE)
+        if f:
+            body = [paint(" " + fit(f["day"], cw - 2), ROSE, bold=True),
+                    paint(" " + fit(f"{temp(f['high_c'], fahrenheit)} / {temp(f['low_c'], fahrenheit)}", cw - 2), INK),
+                    paint(" " + fit(f["desc"], cw - 2), DIM)]
+        else:
+            body = ["", "", ""]
+        cards.append([top] + [b + " " * (cw - vlen(b)) for b in body])
+    for r in range(4):
+        line("  ".join(card[r] for card in cards))
+    line()
+
+    # place buttons
+    buttons, used = [], 0
+    for i, p in enumerate(w.cities[:6]):
+        label = f" {i + 1} {p['name']} "
+        if used + len(label) + 1 > inner:
+            line(" ".join(buttons)); buttons, used = [], 0
+        buttons.append(paint(label, INK, BTN_ON if sel == i else BTN))
+        used += len(label) + 1
+    if buttons:
+        line(" ".join(buttons))
+    line()
+    if interactive:
+        keys = [("m", "My location"), ("r", "Refresh"), ("u", "°F" if not fahrenheit else "°C"), ("q", "Quit")]
+        line("  ".join(paint(f" {k} ", INK, BTN) + " " + paint(label, DIM) for k, label in keys))
+    if status:
+        line(paint(fit(status, inner), DIM))
+    if sel == "me" and w.my:
+        line(paint(fit("My location: from your IP address, via E_DX's weather server. Nothing is stored.", inner), DIM))
+    return "\n".join(out)
+
+
+# ---------------------------------------------------------------- main
+
+def pick_status(w, wanted_me):
+    if w.cities_failed and not w.my:
+        return "Can't reach the weather services. Check your internet connection."
+    if wanted_me and w.my_failed:
+        return "Couldn't find your location, showing the place in your time zone."
+    return ""
+
+
+def resolve(w, sel):
+    if sel == "me" and not w.my:
+        return w.nearest() if w.cities else "me"
+    if isinstance(sel, int) and sel >= len(w.cities):
+        return 0
+    return sel
+
+
+def parse_place(value, w):
+    if value is None:
+        return None
+    if value.isdigit() and 1 <= int(value) <= 6:
+        return int(value) - 1
+    if value.lower() in ("me", "my", "here"):
+        return "me"
+    for i, c in enumerate(w.cities):
+        if c["name"].lower() == value.lower():
+            return i
+    return None
+
+
+def run_once(args, paint):
+    w = Weather()
+    w.refresh()
+    sel, fahrenheit = load_settings()
+    if args.fahrenheit:
+        fahrenheit = True
+    wanted = parse_place(args.place, w)
+    if args.place and wanted is None:
+        print(f"edx-weather: unknown place '{clean(args.place)}' (use 1-6, a name from the list, or 'me')", file=sys.stderr)
+        return 2
+    if wanted is not None:
+        sel = wanted
+    shown = resolve(w, sel)
+    print(render(w, shown, fahrenheit, pick_status(w, sel == "me"), paint, shutil.get_terminal_size((80, 24)).columns, False))
+    return 0 if (w.my or w.cities) else 1
+
+
+def run_interactive(args, paint):
+    import termios
+    import tty
+
+    w = Weather()
+    sel, fahrenheit = load_settings()
+    if args.fahrenheit:
+        fahrenheit = True
+    fd = sys.stdin.fileno()
+    saved = termios.tcgetattr(fd)
+    resized = [True]
+    out = sys.stdout
+
+    def restore(*_):
+        termios.tcsetattr(fd, termios.TCSADRAIN, saved)
+        out.write("\x1b[0m\x1b[?25h\x1b[?1049l")
+        out.flush()
+
+    def on_term(*_):
+        restore()
+        sys.exit(0)
+
+    signal.signal(signal.SIGWINCH, lambda *_: resized.__setitem__(0, True))
+    signal.signal(signal.SIGTERM, on_term)
+    signal.signal(signal.SIGHUP, on_term)
+    try:
+        tty.setcbreak(fd)
+        out.write("\x1b[?1049h\x1b[?25l")
+
+        def draw(status):
+            shown = resolve(w, sel)
+            out.write("\x1b[H\x1b[2J" + render(w, shown, fahrenheit, status, paint,
+                                                shutil.get_terminal_size((80, 24)).columns, True).replace("\n", "\r\n"))
+            out.flush()
+
+        def refresh():
+            draw("Refreshing...")
+            w.refresh()
+            return pick_status(w, sel == "me"), time.monotonic()
+
+        wanted_place = args.place
+        status, last = refresh()
+        if wanted_place:
+            p = parse_place(wanted_place, w)
+            if p is not None:
+                sel = p
+        draw(status)
+        last_clock = time.monotonic()
+        while True:
+            ready, _, _ = select.select([sys.stdin], [], [], 1.0)
+            now = time.monotonic()
+            if ready:
+                key = os.read(fd, 32).decode("utf-8", "ignore")[:1].lower()
+                if key in ("q", "\x1b", "\x03", "\x04"):
+                    break
+                if key in "123456" and key:
+                    idx = int(key) - 1
+                    if idx < len(w.cities):
+                        sel, status = idx, ""
+                elif key == "m":
+                    sel = "me"
+                    if not w.my:
+                        status, last = refresh()
+                    else:
+                        status = ""
+                elif key == "r":
+                    status, last = refresh()
+                elif key == "u":
+                    fahrenheit = not fahrenheit
+                save_settings(sel, fahrenheit)
+                draw(status)
+            elif now - last > REFRESH_SECONDS:
+                status, last = refresh()
+                draw(status)
+            elif resized[0] or now - last_clock > 30:
+                resized[0] = False
+                last_clock = now
+                draw(status)
+    finally:
+        restore()
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(prog="edx-weather", description="E_DX Weather in your terminal (by EDX_X11).")
+    ap.add_argument("place", nargs="?", help="1-6, a place name (e.g. Tokyo), or 'me' for your location")
+    ap.add_argument("--once", action="store_true", help="print once and exit (default when not in a terminal)")
+    ap.add_argument("-f", "--fahrenheit", action="store_true", help="show °F and mph")
+    ap.add_argument("--no-color", action="store_true", help="no colours (NO_COLOR also works)")
+    ap.add_argument("--version", action="version", version=f"edx-weather {VERSION} by EDX_X11")
+    args = ap.parse_args()
+
+    interactive = sys.stdin.isatty() and sys.stdout.isatty() and not args.once
+    paint = Paint(sys.stdout.isatty() and not args.no_color and "NO_COLOR" not in os.environ)
+    try:
+        return run_interactive(args, paint) if interactive else run_once(args, paint)
+    except KeyboardInterrupt:
+        return 130
+
+
+if __name__ == "__main__":
+    sys.exit(main())

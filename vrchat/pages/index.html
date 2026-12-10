@@ -15,17 +15,29 @@
   .card b { display: block; font-size: 1.05em; }
   .t { font-size: 2em; margin: 4px 0; }
   .s { color: #b9a0a7; font-size: .9em; }
+  .vcc { margin: 0 0 28px; padding: 16px 18px; background: #24131b; border-radius: 8px; }
+  .vcc a.btn { display: inline-block; margin: 8px 12px 4px 0; padding: 10px 16px; background: #c46b78; color: #fff;
+               border-radius: 6px; text-decoration: none; font-weight: 600; }
+  a { color: #e7a3ad; }
 </style>
 </head>
 <body>
 <main>
   <h1>E_DX Weather Board</h1>
-  <p>Data for the VRChat weather board. Worlds load <code>weather.json</code> from this site. <span id="u"></span></p>
+  <p>Data for the VRChat weather board. Worlds load <code>weather.json</code> from this site. <span id="u"></span> <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)</p>
+  <section class="vcc">
+    <b>Add the weather board to your VRChat world</b>
+    <p style="margin:6px 0 0">With the VRChat Creator Companion (VCC) or ALCOM open, click:</p>
+    <a class="btn" href="vcc://vpm/addRepo?url=https://edx-x11.github.io/E_DX-s-weather-script/vpm.json">Add to VCC</a>
+    <p class="s" style="margin:6px 0 0">Or add this listing URL by hand (VCC: Settings &rarr; Packages &rarr; Add Repository):<br>
+      <code>https://edx-x11.github.io/E_DX-s-weather-script/vpm.json</code></p>
+    <p class="s" style="margin:8px 0 0">Open source (GPL-3.0) by EDX_X11 &middot; <a href="https://github.com/Edx-X11/E_DX-s-weather-script">Source and setup guide</a></p>
+  </section>
   <div class="grid" id="g"></div>
 </main>
 <script>
 fetch("weather.json", { cache: "no-store" }).then(r => r.json()).then(d => {
-  document.getElementById("u").textContent = "Updated " + d.updated + " from " + d.source + ".";
+  document.getElementById("u").textContent = "Updated " + d.updated + ". " + d.source + ".";
   const g = document.getElementById("g");
   for (const c of d.cities) {
     const el = document.createElement("div");
