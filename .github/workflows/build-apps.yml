@@ -81,3 +81,25 @@ jobs:
           name: EDX-Live-Weather-Windows-App
           path: vrchat/windows-app/out/
           if-no-files-found: error
+      - name: Unit tests (navigation rules and the error box)
+        working-directory: vrchat/windows-app/src-tauri
+        run: cargo test
+      - name: Test the app for real (launch, error box, MSI and setup install/uninstall)
+        shell: pwsh
+        run: ./test-app.ps1
+      - name: Keep the test screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-App-Test-Screenshots
+          path: vrchat/windows-app/test-screenshots/
+          if-no-files-found: ignore
+      - name: Keep the dependency lock files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Windows-App-Lockfiles
+          path: |
+            vrchat/windows-app/src-tauri/Cargo.lock
+            vrchat/windows-app/package-lock.json
+          if-no-files-found: ignore

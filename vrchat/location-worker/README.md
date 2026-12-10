@@ -6,7 +6,7 @@ When a player joins, their game loads this Worker's URL. Cloudflare already know
 
 - **Who it works for:** only players who have **Allow Untrusted URLs** on (VRChat Settings → Comfort & Safety). That's because `workers.dev` isn't on VRChat's trusted list. Everyone else sees the place in their time zone, plus a message on the board telling them how to turn the setting on.
 - **Accuracy:** usually the right town or region. Players on a VPN show up wherever their VPN is.
-- **Privacy:** the Worker stores nothing, and the player's IP is never passed on to Open-Meteo. Turn off request logs (step 5). The board shows players a line saying where "My location" came from.
+- **Privacy:** the Worker stores nothing, and the player's IP is never passed on to Open-Meteo. Turn off request logs (step 5); then you, the owner, can't see players' IP addresses or locations either. Your dashboard only shows totals such as request counts. Cloudflare's live "watch requests" debugging tool exists for owners; don't use it on a public Worker. The board shows players a line saying where "My location" came from.
 - **Cost:** free. The Workers free plan allows 100,000 requests a day. Answers are cached per ~11 km area for 15 minutes, so players near each other share one Open-Meteo call, which keeps you inside Open-Meteo's free limit too.
 
 ## Set it up (about 10 minutes, no coding)
