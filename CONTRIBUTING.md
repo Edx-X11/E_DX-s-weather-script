@@ -1,4 +1,4 @@
-# Contributing to E_DX's Weather Script
+# Contributing to EDX Live Weather
 
 Thanks for helping! This is an open-source project under the [GNU GPL v3.0](LICENSE). By sending a contribution, you agree it's released under the same licence.
 

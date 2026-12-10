@@ -1,6 +1,6 @@
 # Changelog
 
-Everything notable in E_DX's Weather Script. Open source under the [GNU GPL v3.0](LICENSE), by EDX_X11.
+Everything notable in EDX Live Weather (formerly E_DX's Weather Script). Open source under the [GNU GPL v3.0](LICENSE), by EDX_X11.
 
 ## Weather Board 1.0.0 (VRChat, Windows, Linux): 10 December 2026
 
