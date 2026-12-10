@@ -2,6 +2,25 @@
 
 Everything notable in EDX Live Weather (formerly E_DX's Weather Script). Open source under the [GNU GPL v3.0](LICENSE), by EDX_X11.
 
+## Weather Board 1.1.0
+
+### Windows app (.exe and .msi)
+
+- **New: a real installable Windows app,** built with Tauri. It shows the same board as every other version, in a small native window using WebView2 (built into Windows 10 and 11).
+- **Three ways to get it:**
+  - a setup `.exe` that installs for just you, no admin needed
+  - an `.msi` for installing on every account or deploying
+  - a portable `.exe` that needs no install
+- **Locked down:**
+  - The board page keeps its own Content-Security-Policy.
+  - The page gets no access to the PC.
+  - The window can't be sent to another website.
+  - Links open in your normal browser, https only.
+- **Build your own:** the full build guide is in `vrchat/windows-app/README.md`. GitHub also builds it on every change.
+- **Releases** now include the setup `.exe`, `.msi` and portable `.exe`, with their checksums in `SHA256SUMS`.
+
+**Unchanged:** the VRChat board, the VCC package, the Edge-window app and the Linux terminal app. Their builds are byte-for-byte the same as 1.0.0.
+
 ## Weather Board 1.0.0 (VRChat, Windows, Linux): 10 December 2026
 
 The weather script grows from a single Python app into live weather for **VRChat worlds**, the **Windows desktop** and the **Linux terminal**. All three boards share one look (the Blood Moon colours), the same places and the same data.
