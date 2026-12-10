@@ -29,7 +29,7 @@ public static class EDXWeatherBoardBuilder
     private const float Height = 840f;
     private const float MetresPerPixel = 0.0015f;   // 1.8 m x 1.2 m
 
-    private static readonly Color Background = new Color32(0x16, 0x0C, 0x12, 0xF2);
+    private static readonly Color Background = new Color32(0x16, 0x0C, 0x12, 0xFF);   // solid: nothing behind the board shows through
     private static readonly Color Panel = new Color32(0x24, 0x13, 0x1B, 0xFF);
     private static readonly Color Rose = new Color32(0xE7, 0xA3, 0xAD, 0xFF);
     private static readonly Color TextMain = new Color32(0xF1, 0xDF, 0xE3, 0xFF);
@@ -40,7 +40,7 @@ public static class EDXWeatherBoardBuilder
 
     // Bump this when the board's layout or wiring changes: the prefab is rebuilt
     // automatically (same file, same GUID, so boards already in scenes update too).
-    private const string LayoutVersion = "1";
+    private const string LayoutVersion = "2";   // 2: fixed-size temperature, solid background
     private const string PrefabName = "EDX Weather Board.prefab";
     private const string LayoutMarkerName = ".edx-prefab-layout";   // dot files are ignored by Unity
 
@@ -312,6 +312,10 @@ public static class EDXWeatherBoardBuilder
         var updated = Txt(root, "Updated", 400, 18, 760, 40, "", 22, TextDim, TextAnchor.MiddleRight);   // holds the Open-Meteo credit
         var place = Txt(root, "Place", 40, 70, 1120, 76, "Loading...", 62, TextMain, TextAnchor.MiddleLeft, FontStyle.Bold);
         var temp = Txt(root, "Temperature", 36, 140, 400, 200, "--", 170, TextMain, TextAnchor.MiddleLeft);
+        // The big number keeps its size: Best Fit shrank it (Unity measures the font's full line height)
+        temp.resizeTextForBestFit = false;
+        temp.horizontalOverflow = HorizontalWrapMode.Overflow;
+        temp.verticalOverflow = VerticalWrapMode.Overflow;
         var desc = Txt(root, "Description", 450, 160, 710, 66, "", 52, Rose, TextAnchor.MiddleLeft);
         var highLow = Txt(root, "High Low", 450, 230, 710, 50, "", 38, TextMain, TextAnchor.MiddleLeft);
         var clock = Txt(root, "Local Time", 450, 284, 710, 44, "", 32, TextDim, TextAnchor.MiddleLeft);
