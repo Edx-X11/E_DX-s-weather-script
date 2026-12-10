@@ -22,7 +22,7 @@ using VRC.Udon;
 public static class EDXWeatherBoardBuilder
 {
     private const float Width = 1200f;
-    private const float Height = 800f;
+    private const float Height = 840f;
     private const float MetresPerPixel = 0.0015f;   // 1.8 m x 1.2 m
 
     private static readonly Color Background = new Color32(0x16, 0x0C, 0x12, 0xF2);
@@ -119,11 +119,12 @@ public static class EDXWeatherBoardBuilder
 
         Text unused;
         Image unusedImg;
-        Btn(root, "Near Me Button", 40, 700, 220, 66, "Near me", 30, backing, "_NearMe", out unused, out unusedImg);
+        Btn(root, "My Location Button", 40, 700, 220, 66, "My location", 30, backing, "_NearMe", out unused, out unusedImg);
         Btn(root, "Refresh Button", 270, 700, 200, 66, "Refresh", 30, backing, "_RefreshButton", out unused, out unusedImg);
         Text unitsText;
         Btn(root, "Units Button", 480, 700, 120, 66, "°C", 32, backing, "_ToggleUnits", out unitsText, out unusedImg);
-        var status = Txt(root, "Status", 620, 700, 540, 66, "", 24, TextDim, TextAnchor.MiddleRight);
+        var status = Txt(root, "Status", 620, 694, 540, 82, "", 24, TextDim, TextAnchor.MiddleRight);
+        var locationNote = Txt(root, "Location Note", 40, 782, 1120, 40, "", 22, TextDim, TextAnchor.MiddleLeft);
 
         // Wire the fields (Edit Mode: the C# component holds the saved data)
         Undo.RecordObject(board, "Wire E_DX Weather Board");
@@ -136,6 +137,7 @@ public static class EDXWeatherBoardBuilder
         board.updatedText = updated;
         board.statusText = status;
         board.unitsButtonText = unitsText;
+        board.locationNoteText = locationNote;
         board.accentBar = accent;
         board.forecastDayTexts = dayTexts;
         board.forecastTempTexts = dayTemps;
@@ -150,7 +152,7 @@ public static class EDXWeatherBoardBuilder
         EditorSceneManager.MarkSceneDirty(root.scene);
         Selection.activeGameObject = root;
         EditorGUIUtility.PingObject(root);
-        Debug.Log("[E_DX Weather Board] Created. Press Play (ClientSim) or Build & Test to see live weather.");
+        Debug.Log("[E_DX Weather Board] Created. For 'My location', paste your Cloudflare worker URL into Location Url on the board. Then press Play (ClientSim) or Build & Test.");
     }
 
     [MenuItem("Tools/E_DX/Weather Board/Open Weather Data Page", false, 20)]

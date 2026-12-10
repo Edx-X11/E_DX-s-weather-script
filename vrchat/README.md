@@ -37,22 +37,32 @@ So GitHub fetches the weather on a schedule and publishes one small file. The wo
 What the board shows:
 - Current temperature, feels-like, humidity, wind, today's high and low, and the place's local time
 - A 3-day forecast
-- Buttons for the first 6 places, plus **Near me**, **Refresh** and **°C/°F**
+- Buttons for the first 6 places, plus **My location**, **Refresh** and **°C/°F**
 
 The accent colours follow the weather and match the Blood Moon rice.
 
 On the board's Inspector you can set:
 - the data URL
 - how often it reloads
-- whether it opens "Near me" on load
+- the **Location Url** for "My location", and whether it opens on load
 - the default unit
 - every colour
+
+## My location
+
+Players see their **own area's** weather automatically when they join. This needs one extra piece: a free Cloudflare Worker, set up with the steps in [`location-worker/`](location-worker/README.md). Paste its URL into **Location Url** on the board.
+
+| Player | What they see |
+|---|---|
+| Has **Allow Untrusted URLs** on | Their own town or region, worked out from their IP address. The board says so in a small line at the bottom. |
+| Has it off | The place in their time zone (see below), plus a message telling them where the setting is. After turning it on, they press **My location**. |
+| Board has no Location Url set | The place in their time zone. |
 
 ## Choosing places
 
 Edit `cities.txt`: one place per line, up to 48, written as `City` or `City,CountryCode`.
 - The first 6 get buttons.
-- All of them are used for **Near me**, which picks the place whose UTC offset is closest to the player's clock. When two places share a time zone, the one higher in the list wins.
+- All of them are used as the fallback for **My location**, which picks the place whose UTC offset is closest to the player's clock. When two places share a time zone, the one higher in the list wins.
 - Pushing a change to `cities.txt` republishes the data straight away.
 
 ## Rebuild the package

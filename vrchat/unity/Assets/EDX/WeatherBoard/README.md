@@ -9,5 +9,5 @@ A live weather board for VRChat worlds. It's the VRChat add-on for E_DX's weathe
 - Data comes from https://edx-x11.github.io/E_DX-s-weather-script/weather.json. GitHub Actions updates it every 30 minutes.
 - github.io is on VRChat's trusted list, so players don't need "Allow Untrusted URLs".
 - The board is local to each player, so nothing is synced.
-- **Near me** opens the place whose time zone matches the player's clock. It never uses their location or IP address.
+- **My location**: if you set **Location Url** to your Cloudflare Worker (see `vrchat/location-worker` in the GitHub repo), players with Allow Untrusted URLs on see their own area, worked out from their IP address. Everyone else sees the place in their time zone, plus a prompt explaining how to turn the setting on.
 - Change the places in `vrchat/cities.txt` in the GitHub repo. The first 6 get buttons.

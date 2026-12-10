@@ -4,9 +4,14 @@
 // GitHub Pages, which VRChat trusts) and shows it on a world-space canvas.
 // Build the board with Tools > E_DX > Weather Board > Create Weather Board.
 //
-// Everything is local: each player downloads the same file and picks their own
-// place, so nothing is synced. "Near me" uses only the player's clock (their UTC
-// offset), never their location or IP address.
+// Everything is local: each player picks their own place, so nothing is synced.
+//
+// "My location": if Location Url is set (the Cloudflare worker in
+// vrchat/location-worker), each player's game asks it for their own area's weather
+// when they join. Cloudflare works out the area from the player's IP address; the
+// worker stores nothing. That URL isn't on VRChat's trusted list, so it only
+// works for players with "Allow Untrusted URLs" on. Everyone else gets the place
+// whose time zone matches their clock, plus a prompt explaining how to turn it on.
 
 using System;
 using UdonSharp;
@@ -25,7 +30,9 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     public VRCUrl weatherUrl = new VRCUrl("https://edx-x11.github.io/E_DX-s-weather-script/weather.json");
     [Tooltip("Minutes between automatic reloads. The file only changes every 30 minutes.")]
     [Range(5f, 120f)] public float refreshMinutes = 15f;
-    [Tooltip("On load, open the place whose time zone matches the player's clock.")]
+    [Tooltip("Your Cloudflare worker URL (see vrchat/location-worker). Leave empty to use the time-zone match only.")]
+    public VRCUrl locationUrl = new VRCUrl("");
+    [Tooltip("On join, show the player's own area (or the place in their time zone if that isn't possible).")]
     public bool startNearMe = true;
     public bool useFahrenheit = false;
 
@@ -39,6 +46,8 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     public Text updatedText;
     public Text statusText;
     public Text unitsButtonText;
+    [Tooltip("Small line saying where 'My location' came from.")]
+    public Text locationNoteText;
     public Image accentBar;
 
     [Header("Forecast (3 days)")]
@@ -66,10 +75,18 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     private const float ManualRefreshCooldown = 10f;   // VRChat allows one string load per 5 s
     private const float RetryDelay = 60f;
 
+    private const int MyLocation = -1;   // _selected value for the player's own area
+
     private DataList _cities;
     private int _selected;
     private bool _hasData;
     private bool _autoPicked;
+    private bool _userPicked;
+    private DataDictionary _myCity;
+    private bool _hasMyCity;
+    private bool _locationPending;
+    private bool _locationFailed;
+    private float _lastLocationTime = -1000f;
     private bool _retryPending;
     private float _lastLoadTime = -1000f;
     private int _selectedOffsetMin;
@@ -78,6 +95,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     {
         _SetStatus("Loading weather...");
         _UpdateUnitsLabel();
+        if (startNearMe) _LoadLocation();
         _Load();
         SendCustomEventDelayedSeconds(nameof(_AutoRefresh), Mathf.Max(5f, refreshMinutes) * 60f);
         SendCustomEventDelayedSeconds(nameof(_ClockTick), 30f);
@@ -96,9 +114,28 @@ public class EDXWeatherBoard : UdonSharpBehaviour
         VRCStringDownloader.LoadUrl(weatherUrl, this);
     }
 
+    private bool _HasLocationUrl()
+    {
+        return locationUrl != null && !string.IsNullOrEmpty(locationUrl.Get());
+    }
+
+    private void _LoadLocation()
+    {
+        if (!_HasLocationUrl() || _locationPending) return;
+        _locationPending = true;
+        _lastLocationTime = Time.time;
+        VRCStringDownloader.LoadUrl(locationUrl, this);
+    }
+
+    private bool _IsLocationResult(IVRCStringDownload result)
+    {
+        return _HasLocationUrl() && result.Url != null && result.Url.Get() == locationUrl.Get();
+    }
+
     public void _AutoRefresh()
     {
         _Load();
+        if (_hasMyCity) _LoadLocation();
         SendCustomEventDelayedSeconds(nameof(_AutoRefresh), Mathf.Max(5f, refreshMinutes) * 60f);
     }
 
@@ -110,6 +147,11 @@ public class EDXWeatherBoard : UdonSharpBehaviour
 
     public override void OnStringLoadSuccess(IVRCStringDownload result)
     {
+        if (_IsLocationResult(result))
+        {
+            _OnLocationLoaded(result.Result);
+            return;
+        }
         DataToken root;
         if (!VRCJson.TryDeserializeFromJson(result.Result, out root) || root.TokenType != TokenType.DataDictionary)
         {
@@ -126,7 +168,8 @@ public class EDXWeatherBoard : UdonSharpBehaviour
         _cities = citiesToken.DataList;
         _hasData = true;
 
-        if (startNearMe && !_autoPicked)
+        // Until "My location" answers (or if it can't), show the place in the player's time zone
+        if (startNearMe && !_autoPicked && !_hasMyCity)
         {
             _selected = _NearestIndex();
             _autoPicked = true;
@@ -138,14 +181,56 @@ public class EDXWeatherBoard : UdonSharpBehaviour
             DataDictionary d = root.DataDictionary;
             updatedText.text = "Updated " + _Str(d, "updated") + "  ·  " + _Str(d, "source");
         }
-        _SetStatus("");
+        if (!_locationFailed) _SetStatus("");
         _UpdateCityButtons();
         _ShowSelected();
     }
 
     public override void OnStringLoadError(IVRCStringDownload result)
     {
+        if (_IsLocationResult(result))
+        {
+            _OnLocationFailed();
+            return;
+        }
         _OnLoadFailed("error " + result.ErrorCode + ": " + result.Error);
+    }
+
+    private void _OnLocationLoaded(string text)
+    {
+        _locationPending = false;
+        DataToken root;
+        DataToken citiesToken;
+        if (!VRCJson.TryDeserializeFromJson(text, out root) || root.TokenType != TokenType.DataDictionary
+            || !root.DataDictionary.TryGetValue("cities", TokenType.DataList, out citiesToken)
+            || citiesToken.DataList.Count == 0 || citiesToken.DataList[0].TokenType != TokenType.DataDictionary)
+        {
+            _OnLocationFailed();
+            return;
+        }
+        _myCity = citiesToken.DataList[0].DataDictionary;
+        _hasMyCity = true;
+        _locationFailed = false;
+        // Switch to it unless the player has already picked a place themselves
+        if (!_userPicked)
+        {
+            _selected = MyLocation;
+            _autoPicked = true;
+        }
+        _SetStatus("");
+        _UpdateCityButtons();
+        _ShowSelected();
+    }
+
+    private void _OnLocationFailed()
+    {
+        _locationPending = false;
+        _locationFailed = true;
+        if (_hasMyCity) return;   // keep the last good answer quietly
+        // Almost always this means "Allow Untrusted URLs" is off for this player
+        _SetStatus("For your exact area, turn on Allow Untrusted URLs (Settings > Comfort & Safety), then press My location.");
+        if (_selected == MyLocation) _selected = _hasData ? _NearestIndex() : 0;
+        if (_hasData) _ShowSelected();
     }
 
     private void _OnLoadFailed(string reason)
@@ -171,16 +256,42 @@ public class EDXWeatherBoard : UdonSharpBehaviour
 
     public void _NearMe()
     {
-        if (!_hasData) return;
-        _Select(_NearestIndex());
-        _SetStatus("Showing the nearest place to your time zone.");
+        if (_hasMyCity)
+        {
+            _userPicked = false;
+            _selected = MyLocation;
+            _SetStatus("");
+            _UpdateCityButtons();
+            _ShowSelected();
+            if (Time.time - _lastLocationTime > refreshMinutes * 60f) _LoadLocation();
+            return;
+        }
+        if (_HasLocationUrl())
+        {
+            // Try again: the player may have just turned on Allow Untrusted URLs
+            if (_locationPending)
+            {
+                _SetStatus("Still finding your location, give it a few seconds.");
+                return;
+            }
+            _userPicked = false;
+            _SetStatus("Finding your location...");
+            _LoadLocation();
+        }
+        if (_hasData)
+        {
+            _selected = _NearestIndex();
+            _UpdateCityButtons();
+            _ShowSelected();
+            if (!_HasLocationUrl()) _SetStatus("Showing the nearest place to your time zone.");
+        }
     }
 
     public void _ToggleUnits()
     {
         useFahrenheit = !useFahrenheit;
         _UpdateUnitsLabel();
-        if (_hasData) _ShowSelected();
+        if (_hasData || _hasMyCity) _ShowSelected();
     }
 
     public void _RefreshButton()
@@ -192,6 +303,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
         }
         _SetStatus("Refreshing...");
         _Load();
+        if (_hasMyCity) _LoadLocation();
     }
 
     public void _ClockTick()
@@ -204,6 +316,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     {
         if (!_hasData || index < 0 || index >= _cities.Count) return;
         _selected = index;
+        _userPicked = true;
         _SetStatus("");
         _UpdateCityButtons();
         _ShowSelected();
@@ -243,8 +356,20 @@ public class EDXWeatherBoard : UdonSharpBehaviour
 
     private void _ShowSelected()
     {
-        if (_cities[_selected].TokenType != TokenType.DataDictionary) return;
-        DataDictionary c = _cities[_selected].DataDictionary;
+        DataDictionary c;
+        if (_selected == MyLocation)
+        {
+            if (!_hasMyCity) return;
+            c = _myCity;
+        }
+        else
+        {
+            if (!_hasData || _selected >= _cities.Count || _cities[_selected].TokenType != TokenType.DataDictionary) return;
+            c = _cities[_selected].DataDictionary;
+        }
+        _SetText(locationNoteText, _selected == MyLocation
+            ? "My location: your area, worked out from your IP address by this world's weather server. Nothing is stored."
+            : "");
 
         string country = _Str(c, "country");
         _SetText(placeText, _Str(c, "name") + (country.Length > 0 ? ", " + country : ""));
@@ -309,7 +434,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
 
     private void _UpdateClock()
     {
-        if (clockText == null || !_hasData) return;
+        if (clockText == null || !(_hasData || _hasMyCity)) return;
         clockText.text = "Local time " + DateTime.UtcNow.AddMinutes(_selectedOffsetMin).ToString("HH:mm");
     }
 

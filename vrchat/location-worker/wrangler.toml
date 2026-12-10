@@ -1,0 +1,9 @@
+# Only needed if you deploy with the command line (npx wrangler deploy).
+# The dashboard steps in README.md don't use this file.
+name = "edx-weather"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# Don't keep request logs: each request carries a player's IP address.
+[observability]
+enabled = false
