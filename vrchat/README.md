@@ -71,6 +71,23 @@ Edit `cities.txt`: one place per line, up to 48, written as `City` or `City,Coun
 python3 vrchat/build_unitypackage.py
 ```
 
-## Desktop app
+## Builds: Unity, Windows, Linux
 
-There's a desktop version of the board for Windows in [`desktop-app/`](desktop-app/README.md). It has the same look and the same data. Double-click `Create Shortcut.cmd` to install it.
+| Build | What you get | Folder |
+|---|---|---|
+| **Unity** | `EDX-WeatherBoard.unitypackage`: the board for VRChat worlds | `unity/` |
+| **Windows** | `EDX-Weather-Windows.zip`: the desktop app, signable as EDX_X11 | [`desktop-app/`](desktop-app/README.md) |
+| **Linux** | `edx-weather-linux.tar.gz`: the terminal app | [`terminal/`](terminal/README.md) |
+
+```bash
+python3 vrchat/build.py all        # or: unity | windows | linux
+```
+
+The files go to `dist/` with a `SHA256SUMS` list.
+
+Every push to `vrchat/` also builds all three on GitHub. Download them from **Actions → Build weather apps → the latest run → Artifacts**.
+
+All three share the same safety rules:
+- **Hosts:** only the three weather hosts are contacted.
+- **Text:** text from the network is cleaned before it's shown. On Unity, rich-text tags are turned off; in the terminal, escape codes are stripped.
+- **Numbers:** they must be real and within sane ranges.

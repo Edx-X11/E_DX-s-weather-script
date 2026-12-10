@@ -1,44 +1,76 @@
-# Makes "E_DX Weather" shortcuts on your Desktop and in the Start menu.
-# They open index.html (next to this script) in Microsoft Edge's app mode:
-# its own window with no tabs or address bar, in Edge's normal sandbox.
+# E_DX Weather - shortcut maker (by EDX_X11)
+# Makes "E_DX Weather" shortcuts on your Desktop and in the Start menu that open
+# index.html in Microsoft Edge's app mode: its own window, in Edge's sandbox.
 # Run it again any time you move this folder.
+#
+# Security checks before anything is made:
+#  - index.html must match the SHA-256 fingerprint below (build.py fills it in), so a
+#    changed or swapped page is refused. Sign this script (Sign App.cmd) so the
+#    fingerprint itself can't be changed without Windows noticing.
+#  - The Edge program must carry a valid Microsoft signature.
+# The app then runs in its own Edge profile, with extensions and sync off, so
+# nothing from your normal browsing can reach it.
 $ErrorActionPreference = 'Stop'
+
+$ExpectedPageHash = 'FA2D3E97001794DA95182221BE6EC72A59DEFDB6DB725919E66A2D3C09539E0B'
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $page = Join-Path $here 'index.html'
 $icon = Join-Path $here 'edx-weather.ico'
-if (-not (Test-Path $page)) { throw "index.html is missing from $here" }
+if (-not (Test-Path -LiteralPath $page)) { throw "index.html is missing from $here" }
+
+$actual = (Get-FileHash -LiteralPath $page -Algorithm SHA256).Hash
+if ($actual -ne $ExpectedPageHash) {
+    throw "index.html doesn't match this release (expected $ExpectedPageHash, found $actual). Download the app again."
+}
 
 # Find Edge (it ships with Windows 10 and 11)
 $edge = $null
+$candidates = @()
 foreach ($key in @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe',
                    'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe')) {
     $value = (Get-ItemProperty -Path $key -ErrorAction SilentlyContinue).'(default)'
-    if ($value -and (Test-Path $value)) { $edge = $value; break }
+    if ($value) { $candidates += $value.Trim('"') }
 }
-if (-not $edge) {
-    foreach ($candidate in @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
-                             "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
-                             "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe")) {
-        if ($candidate -and (Test-Path $candidate)) { $edge = $candidate; break }
+$candidates += "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+$candidates += "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe"
+foreach ($candidate in $candidates) {
+    if (-not $candidate -or -not (Test-Path -LiteralPath $candidate)) { continue }
+    $sig = Get-AuthenticodeSignature -LiteralPath $candidate
+    if ($sig.Status -eq 'Valid' -and $sig.SignerCertificate.Subject -like '*O=Microsoft Corporation*') {
+        $edge = $candidate; break
     }
+    Write-Warning "Skipping $candidate : not validly signed by Microsoft."
 }
-if (-not $edge) { throw "Microsoft Edge wasn't found. Open index.html in any browser instead." }
+if (-not $edge) { throw "No Microsoft-signed Edge was found. Open index.html in any browser instead." }
+
+# The app's own Edge profile, separate from your normal browsing
+$profileDir = Join-Path $env:LOCALAPPDATA 'EDX_X11\EDX Weather\EdgeProfile'
+New-Item -ItemType Directory -Force -Path $profileDir | Out-Null
 
 $url = ([System.Uri]$page).AbsoluteUri
-$arguments = "--app=`"$url`" --window-size=900,660"
+$arguments = @(
+    "--app=`"$url`"",
+    "--user-data-dir=`"$profileDir`"",
+    '--window-size=900,660',
+    '--disable-extensions',
+    '--disable-sync',
+    '--no-first-run',
+    '--no-default-browser-check'
+) -join ' '
+
 $shell = New-Object -ComObject WScript.Shell
 $made = @()
 foreach ($folder in @([Environment]::GetFolderPath('Desktop'),
                       [Environment]::GetFolderPath('Programs'))) {
-    if (-not $folder -or -not (Test-Path $folder)) { continue }
+    if (-not $folder -or -not (Test-Path -LiteralPath $folder)) { continue }
     $path = Join-Path $folder 'E_DX Weather.lnk'
     $link = $shell.CreateShortcut($path)
     $link.TargetPath = $edge
     $link.Arguments = $arguments
     $link.WorkingDirectory = $here
-    $link.Description = 'E_DX Weather'
-    if (Test-Path $icon) { $link.IconLocation = "$icon,0" }
+    $link.Description = 'E_DX Weather by EDX_X11'
+    if (Test-Path -LiteralPath $icon) { $link.IconLocation = "$icon,0" }
     $link.Save()
     $made += $path
 }

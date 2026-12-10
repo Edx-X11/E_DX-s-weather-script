@@ -259,6 +259,7 @@ public static class EDXWeatherBoardBuilder
         t.resizeTextMinSize = Mathf.Max(10, size / 2);
         t.resizeTextMaxSize = size;
         t.raycastTarget = false;
+        t.supportRichText = false;   // weather text is shown as typed: tags like <size> in the data can't restyle the board
         return t;
     }
 

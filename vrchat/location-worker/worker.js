@@ -34,6 +34,7 @@ function json(body, status = 200) {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",          // per-player answer: no shared caching downstream
       "access-control-allow-origin": "*",
+      "x-content-type-options": "nosniff",
     },
   });
 }
@@ -55,6 +56,10 @@ async function weatherFor(lat, lon) {
 
 export default {
   async fetch(request, env, ctx) {
+    // Read-only: anything other than GET/HEAD is refused
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return new Response(null, { status: 405, headers: { allow: "GET, HEAD" } });
+    }
     const cf = request.cf || {};
     const lat = parseFloat(cf.latitude);
     const lon = parseFloat(cf.longitude);
