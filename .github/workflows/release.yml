@@ -1,0 +1,54 @@
+# Publishes a GitHub release of the weather apps with every build attached.
+# Run it from Actions -> Release weather apps -> Run workflow, and type the version.
+# The notes come from that version's section in CHANGELOG.md.
+name: Release weather apps
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release (must have a '## Weather Board <version>' section in CHANGELOG.md)"
+        required: true
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the version and that the release doesn't exist yet
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must look like 1.0.0"; exit 1; }
+          if gh release view "weatherboard-$VERSION" >/dev/null 2>&1; then
+            echo "Release weatherboard-$VERSION already exists. Use a new version number."; exit 1
+          fi
+
+      - name: Check the Windows security fingerprints
+        run: python3 vrchat/build.py check
+
+      - name: Build Unity, VCC, Windows and Linux
+        run: python3 vrchat/build.py all
+
+      - name: Write the release notes
+        run: python3 vrchat/release_notes.py "$VERSION" > notes.md
+
+      - name: Publish the release
+        run: |
+          gh release create "weatherboard-$VERSION" \
+            --title "Weather Board $VERSION" \
+            --notes-file notes.md \
+            --target "$GITHUB_SHA" \
+            dist/EDX-WeatherBoard.unitypackage \
+            dist/EDX-Assets-folder.zip \
+            dist/vpm/*.zip \
+            dist/EDX-Weather-Windows.zip \
+            dist/edx-weather-linux.tar.gz \
+            dist/SHA256SUMS
+          echo "Released: $(gh release view "weatherboard-$VERSION" --json url --jq .url)"

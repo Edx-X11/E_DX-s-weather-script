@@ -316,6 +316,21 @@ Every push that changes `vrchat/` builds all three on GitHub, under the **Build 
 
 ---
 
+### Making a GitHub release
+
+1. Add a `## Weather Board <version>` section to [`CHANGELOG.md`](CHANGELOG.md) and push it.
+2. Go to **Actions → Release weather apps → Run workflow** and type the version, for example `1.0.0`.
+
+The workflow builds everything, takes the notes from the changelog, and publishes the release `weatherboard-<version>` with every download attached:
+- the `.unitypackage`
+- the folder zip
+- the VCC package
+- the Windows zip
+- the Linux tarball
+- `SHA256SUMS`
+
+It refuses to overwrite a release that already exists.
+
 ### Releasing a new VCC version
 
 1. In `vrchat/vpm/com.edx-x11.weatherboard/package.json`, raise `"version"` (for example `1.0.0` → `1.1.0`) and change the version in `"url"` to match. `build.py` stops if they disagree.
