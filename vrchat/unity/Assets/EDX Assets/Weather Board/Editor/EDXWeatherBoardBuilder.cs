@@ -51,9 +51,88 @@ public static class EDXWeatherBoardBuilder
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
             MoveOldFolder();
-            if (EnsureProgramAsset(false) == null) return;
+            if (EnsureProgramAsset(false) == null) { QueueSetup(false); return; }
             if (!PrefabIsCurrent()) BuildPrefab(false);
         };
+    }
+
+    // ------------------------------------------------------------ waiting for UdonSharp
+
+    private const double SetupTimeoutSeconds = 90;
+    private static double _setupDeadline, _nextCheck, _nudgedAt;
+    private static int _nudges;   // each nudge recompiles every UdonSharp script, so only a few
+    private static bool _setupQueued, _createWhenReady;
+
+    /// UdonSharp registers a new program asset a little after it's created. Rather than
+    /// asking the person to try again, wait for it and finish the job by ourselves.
+    private static void QueueSetup(bool createBoard)
+    {
+        _createWhenReady |= createBoard;
+        if (_setupQueued) return;
+        _setupQueued = true;
+        double now = EditorApplication.timeSinceStartup;
+        _setupDeadline = now + SetupTimeoutSeconds;
+        _nextCheck = now + 1;
+        _nudgedAt = 0;
+        _nudges = 0;
+        EditorApplication.update += SetupTick;
+        Debug.Log("[EDX Assets] Setting up the weather board while UdonSharp gets ready" +
+                  (createBoard ? "; it will appear in your scene by itself in a moment." : "..."));
+    }
+
+    private static void SetupTick()
+    {
+        double now = EditorApplication.timeSinceStartup;
+        if (now < _nextCheck || EditorApplication.isCompiling || EditorApplication.isUpdating) return;
+        _nextCheck = now + 1;
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+
+        if (UdonSharpEditorUtility.GetUdonSharpProgramAsset(typeof(EDXWeatherBoard)) == null)
+        {
+            if (now > _setupDeadline)
+            {
+                StopSetup();
+                Debug.LogWarning("[EDX Assets] UdonSharp hasn't picked up the weather board yet. Select " + BoardFolder() +
+                                 "/EDXWeatherBoard.asset, click 'Compile All UdonSharp Programs' in the Inspector, " +
+                                 "then use EDX Assets > Weather Board > Create Weather Board.");
+                return;
+            }
+            if (_nudges < 3 && (_nudgedAt == 0 || now - _nudgedAt > 15)) NudgeUdonSharp(now);
+            return;
+        }
+
+        bool create = _createWhenReady;
+        StopSetup();
+        if (!PrefabIsCurrent() && !BuildPrefab(false)) return;
+        if (create) CreateBoard();
+    }
+
+    private static void StopSetup()
+    {
+        EditorApplication.update -= SetupTick;
+        _setupQueued = false;
+        _createWhenReady = false;
+    }
+
+    /// Ask UdonSharp to look again: clear its program-asset cache if this version has one
+    /// (found by name, so a version without it is simply skipped), then compile.
+    private static void NudgeUdonSharp(double now)
+    {
+        _nudgedAt = now;
+        _nudges++;
+        try
+        {
+            var clear = typeof(UdonSharpProgramAsset).GetMethod("ClearProgramAssetCache",
+                System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic);
+            if (clear != null && clear.GetParameters().Length == 0) clear.Invoke(null, null);
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("[EDX Assets] Couldn't refresh UdonSharp's program list: " + e.Message);
+        }
+        AssetDatabase.Refresh();
+        try { UdonSharpCompilerV1.CompileSync(); }
+        catch (System.Exception e) { Debug.LogWarning("[EDX Assets] UdonSharp compile didn't run: " + e.Message); }
     }
 
     // ------------------------------------------------------------ menus
@@ -67,7 +146,11 @@ public static class EDXWeatherBoardBuilder
             EditorUtility.DisplayDialog("EDX Assets: Weather Board", "Leave Play Mode first.", "OK");
             return;
         }
-        if (EnsureProgramAsset(true) == null) return;
+        if (EnsureProgramAsset(true) == null)
+        {
+            QueueSetup(true);   // finishes by itself as soon as UdonSharp is ready
+            return;
+        }
         if (!PrefabIsCurrent() && !BuildPrefab(true)) return;
 
         // A linked copy of the prefab, so later prefab updates reach this board too
@@ -86,7 +169,7 @@ public static class EDXWeatherBoardBuilder
     [MenuItem("EDX Assets/Weather Board/Rebuild Weather Board Prefab", false, 1)]
     public static void RebuildPrefabMenu()
     {
-        if (EnsureProgramAsset(true) == null) return;
+        if (EnsureProgramAsset(true) == null) { QueueSetup(false); return; }
         if (BuildPrefab(true)) SelectPrefab();
     }
 
@@ -340,14 +423,8 @@ public static class EDXWeatherBoardBuilder
         }
         UdonSharpCompilerV1.CompileSync();
 
-        if (UdonSharpEditorUtility.GetUdonSharpProgramAsset(typeof(EDXWeatherBoard)) == null)
-        {
-            if (interactive)
-                EditorUtility.DisplayDialog("E_DX Weather Board",
-                    "The Udon program asset was just created and UdonSharp is still picking it up. Wait a moment, then use the menu again.", "OK");
-            return null;
-        }
-        return asset;
+        // UdonSharp may need a moment to notice a brand-new program asset: the caller queues a retry
+        return UdonSharpEditorUtility.GetUdonSharpProgramAsset(typeof(EDXWeatherBoard)) != null ? asset : null;
     }
 
     // ------------------------------------------------------------ UI helpers
