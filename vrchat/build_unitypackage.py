@@ -1,3 +1,4 @@
+# Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 """Packs vrchat/unity/Assets into EDX-WeatherBoard.unitypackage (no Unity needed).
 
 A .unitypackage is a gzipped tar with one folder per asset, named by the

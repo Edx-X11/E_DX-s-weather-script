@@ -28,6 +28,12 @@ jobs:
           path: dist/EDX-WeatherBoard.unitypackage
       - uses: actions/upload-artifact@v4
         with:
+          name: EDX-WeatherBoard-VCC
+          path: |
+            dist/vpm.json
+            dist/vpm/
+      - uses: actions/upload-artifact@v4
+        with:
           name: EDX-Weather-Windows
           path: dist/EDX-Weather-Windows.zip
       - uses: actions/upload-artifact@v4

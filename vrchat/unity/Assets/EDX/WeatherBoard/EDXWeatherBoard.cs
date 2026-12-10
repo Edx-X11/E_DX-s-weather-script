@@ -1,3 +1,4 @@
+// Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 // E_DX Weather Board: the VRChat "DLC" for E_DX's weather script.
 //
 // Loads weather.json (built every 30 minutes by GitHub Actions, served by

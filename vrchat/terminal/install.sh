@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 # Installs E_DX Weather for the terminal (by EDX_X11).
 #   ./install.sh            -> ~/.local/bin/edx-weather (just you, no sudo)
 #   sudo ./install.sh --system -> /usr/local/bin/edx-weather (everyone)

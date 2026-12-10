@@ -1,3 +1,4 @@
+// Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 // Editor tool for E_DX's Weather Board.
 //   Tools > E_DX > Weather Board > Create Weather Board   (also GameObject > E_DX > Weather Board)
 // Builds a world-space canvas set up for VRChat (VRC UI Shape, Default layer,
@@ -75,7 +76,7 @@ public static class EDXWeatherBoardBuilder
         var accent = Img(root, "Accent Bar", 0, 0, 14, Height, Rose, false);
 
         Txt(root, "Title", 40, 18, 500, 40, "E_DX WEATHER", 28, Rose, TextAnchor.MiddleLeft, FontStyle.Bold);
-        var updated = Txt(root, "Updated", 560, 18, 600, 40, "", 22, TextDim, TextAnchor.MiddleRight);
+        var updated = Txt(root, "Updated", 400, 18, 760, 40, "", 22, TextDim, TextAnchor.MiddleRight);   // holds the Open-Meteo credit
         var place = Txt(root, "Place", 40, 70, 1120, 76, "Loading...", 62, TextMain, TextAnchor.MiddleLeft, FontStyle.Bold);
         var temp = Txt(root, "Temperature", 36, 140, 400, 200, "--", 170, TextMain, TextAnchor.MiddleLeft);
         var desc = Txt(root, "Description", 450, 160, 710, 66, "", 52, Rose, TextAnchor.MiddleLeft);

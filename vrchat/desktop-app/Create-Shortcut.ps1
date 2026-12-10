@@ -1,3 +1,4 @@
+# Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 # E_DX Weather - shortcut maker (by EDX_X11)
 # Makes "E_DX Weather" shortcuts on your Desktop and in the Start menu that open
 # index.html in Microsoft Edge's app mode: its own window, in Edge's sandbox.
@@ -12,7 +13,7 @@
 # nothing from your normal browsing can reach it.
 $ErrorActionPreference = 'Stop'
 
-$ExpectedPageHash = 'FA2D3E97001794DA95182221BE6EC72A59DEFDB6DB725919E66A2D3C09539E0B'
+$ExpectedPageHash = '276594B24E1EFA7DB5EFB17FEC8DD54EBCE2A2D9BDE1A3783DFB3CE5F8F64BE9'
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $page = Join-Path $here 'index.html'

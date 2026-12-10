@@ -4,7 +4,9 @@ A live weather board for VRChat worlds. It's the VRChat add-on for E_DX's weathe
 
 **Make one:** Tools > E_DX > Weather Board > Create Weather Board, or right-click in the Hierarchy and choose E_DX > Weather Board.
 
-**Needs:** a VRChat world project (SDK 3.10 or newer, with UdonSharp). It uses no other packages.
+**Needs:** Unity 2022.3.22f1 and VRChat Worlds SDK 3.10.4 or newer (UdonSharp comes with it). It uses no other packages.
+
+Open source under GPL-3.0, by EDX_X11. Weather data by Open-Meteo.com (CC BY 4.0).
 
 - Data comes from https://edx-x11.github.io/E_DX-s-weather-script/weather.json. GitHub Actions updates it every 30 minutes.
 - github.io is on VRChat's trusted list, so players don't need "Allow Untrusted URLs".

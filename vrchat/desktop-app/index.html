@@ -1,11 +1,12 @@
 <!DOCTYPE html>
+<!-- Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!-- Security: the page may only run its own script (by hash, filled in by update_csp.py)
      and talk to the three weather hosts. Nothing else can load, even if a reply were malicious. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cfVpb/Eap6UKrLNYQvfvTpTXKYuBfYfcprgmzGJYT2g='; style-src 'unsafe-inline'; img-src data:; connect-src https://edx-weather.m-simpson-unix.workers.dev https://edx-x11.github.io https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Etcx3hpnTyNChIAGjH2j71PUazhaey6pAjH0PuwTIw8='; style-src 'unsafe-inline'; img-src data:; connect-src https://edx-weather.m-simpson-unix.workers.dev https://edx-x11.github.io https://api.open-meteo.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <title>E_DX Weather</title>
 <link rel="icon" id="favicon">
@@ -34,6 +35,7 @@
   button:hover { filter: brightness(1.25); } button:active { filter: brightness(.8); }
   button:focus-visible { outline: 3px solid var(--rose); outline-offset: 2px; }
   button.on { background: var(--btn-on); }
+  #credit { color: inherit; text-decoration: none; } #credit:hover { text-decoration: underline; }
   button[hidden] { display: none; }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -42,7 +44,7 @@
 <div id="board" role="main">
   <div id="accent"></div>
   <p class="t" style="left:40px;top:18px;width:500px;height:40px;font-size:28px;font-weight:700;color:var(--rose)">E_DX WEATHER</p>
-  <p class="t r" id="updated" style="left:560px;top:18px;width:600px;height:40px;font-size:22px;color:var(--dim)"></p>
+  <p class="t r" id="updated" style="left:400px;top:18px;width:760px;height:40px;font-size:22px;color:var(--dim)"><span id="updtext"></span><a id="credit" href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer"></a></p>
   <p class="t" id="place" style="left:40px;top:70px;width:1120px;height:76px;font-size:62px;font-weight:700">Loading...</p>
   <p class="t" id="temp" style="left:36px;top:140px;width:400px;height:200px;font-size:170px;font-weight:300">--</p>
   <p class="t" id="desc" style="left:450px;top:160px;width:710px;height:66px;font-size:52px;color:var(--rose)"></p>
@@ -171,7 +173,7 @@
       const list = await getJson("https://api.open-meteo.com/v1/forecast?" + p);
       cities = (Array.isArray(list) ? list : [list]).slice(0, FALLBACK.length)
         .map((om, i) => cleanCity(fromOpenMeteo(om && typeof om === "object" ? om : {}, FALLBACK[i][0], FALLBACK[i][1]))).filter(Boolean);
-      source = "Open-Meteo";
+      source = "Weather data by Open-Meteo.com";   // CC BY 4.0 credit
       updated = stamp(new Date());
     }
   }
@@ -222,7 +224,9 @@
       if (city) { b.textContent = city.name; b.classList.toggle("on", sel === i); }
     }
     text("units", fahrenheit ? "°F" : "°C");
-    text("updated", updated ? `Updated ${updated}  ·  ${source}` : "");
+    // Open-Meteo's data is CC BY 4.0: the credit links to them, next to the data
+    text("updtext", updated ? `Updated ${updated}  ·  ` : "");
+    text("credit", updated ? (source.includes("Open-Meteo") ? source : "Weather data by Open-Meteo.com") : "");
     if (!c) return;
     text("place", c.name + (c.country ? ", " + c.country : ""));
     text("temp", temp(c.temp_c));

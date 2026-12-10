@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 """E_DX Weather for the Linux terminal, by EDX_X11.
 
 The VRChat weather board in your terminal: same layout, colours, places and data
@@ -157,7 +158,7 @@ class Weather:
             data = get_json("https://api.open-meteo.com/v1/forecast?" + q)
             data = data if isinstance(data, list) else [data]
             self.cities = [p for p in (clean_city(from_open_meteo(om, *FALLBACK[i][:2])) for i, om in enumerate(data[:6])) if p]
-            self.source = "Open-Meteo"
+            self.source = "Weather data by Open-Meteo.com"   # CC BY 4.0 credit
             self.updated = dt.datetime.now(dt.timezone.utc).strftime("%d %b %H:%M UTC")
 
     def load_me(self):

@@ -1,3 +1,4 @@
+# Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 # E_DX Weather - sign the app as EDX_X11
 # Run once (Sign App.cmd). It:
 #  1. Makes a code-signing certificate "EDX_X11" in your Windows certificate store.

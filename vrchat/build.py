@@ -1,6 +1,8 @@
+# Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 """Builds E_DX Weather for each platform (by EDX_X11).
 
     python3 vrchat/build.py unity      -> dist/EDX-WeatherBoard.unitypackage   (VRChat world board)
+    python3 vrchat/build.py vpm        -> dist/vpm.json + dist/vpm/*.zip        (VRChat Creator Companion package)
     python3 vrchat/build.py windows    -> dist/EDX-Weather-Windows.zip         (desktop app)
     python3 vrchat/build.py linux      -> dist/edx-weather-linux.tar.gz        (terminal app)
     python3 vrchat/build.py all        -> all three, plus dist/SHA256SUMS
@@ -17,6 +19,9 @@ import re
 import subprocess
 import sys
 import tarfile
+import json
+import shutil
+import tempfile
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -26,6 +31,11 @@ TERMINAL = os.path.join(HERE, "terminal")
 WINDOWS_FILES = ["index.html", "edx-weather.ico", "Create-Shortcut.ps1", "Create Shortcut.cmd",
                  "Sign-WindowsApp.ps1", "Sign App.cmd", "README.md"]
 LINUX_FILES = ["edx-weather", "install.sh", "README.md"]
+VPM_SOURCE = os.path.join(HERE, "vpm", "com.edx-x11.weatherboard")
+# Where GitHub Pages serves the VCC listing and package zips (forks: change this)
+PAGES_BASE = "https://edx-x11.github.io/E_DX-s-weather-script"
+LISTING = {"name": "E_DX Packages", "id": "com.edx-x11.vpm", "author": "EDX_X11",
+           "url": PAGES_BASE + "/vpm.json", "packages": {}}
 
 
 def run(*cmd):
@@ -82,9 +92,46 @@ def build_linux():
     return dst
 
 
+def _deterministic_zip(src_dir, dst):
+    """Same files in, same bytes out, so the zip's SHA-256 in vpm.json only changes when the package does."""
+    with zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as z:
+        for root, dirs, files in os.walk(src_dir):
+            dirs.sort()
+            for name in sorted(files):
+                full = os.path.join(root, name)
+                info = zipfile.ZipInfo(os.path.relpath(full, src_dir).replace(os.sep, "/"), date_time=(1980, 1, 1, 0, 0, 0))
+                info.external_attr = 0o644 << 16
+                info.compress_type = zipfile.ZIP_DEFLATED
+                with open(full, "rb") as f:
+                    z.writestr(info, f.read())
+
+
+def build_vpm():
+    manifest = json.load(open(os.path.join(VPM_SOURCE, "package.json"), encoding="utf-8"))
+    name, version = manifest["name"], manifest["version"]
+    out_dir = os.path.join(DIST, "vpm")
+    os.makedirs(out_dir, exist_ok=True)
+    with tempfile.TemporaryDirectory() as tmp:
+        pkg = os.path.join(tmp, name)
+        shutil.copytree(VPM_SOURCE, pkg)
+        # The board's scripts, copied into Assets/ by the package's installer
+        shutil.copytree(os.path.join(HERE, "unity", "Assets"), os.path.join(pkg, "Installer~", "Assets"))
+        zip_name = f"{name}-{version}.zip"
+        zip_path = os.path.join(out_dir, zip_name)
+        _deterministic_zip(pkg, zip_path)
+    entry = dict(manifest, url=f"{PAGES_BASE}/vpm/{zip_name}",
+                 zipSHA256=hashlib.sha256(open(zip_path, "rb").read()).hexdigest())
+    listing = dict(LISTING, packages={name: {"versions": {version: entry}}})
+    with open(os.path.join(DIST, "vpm.json"), "w", encoding="utf-8") as f:
+        json.dump(listing, f, indent=2, ensure_ascii=False)
+    print(f"  VCC listing: {LISTING['url']}")
+    print(f"  Add to VCC:  vcc://vpm/addRepo?url={LISTING['url']}")
+    return zip_path
+
+
 def main():
     target = sys.argv[1] if len(sys.argv) > 1 else "all"
-    builders = {"unity": build_unity, "windows": build_windows, "linux": build_linux}
+    builders = {"unity": build_unity, "vpm": build_vpm, "windows": build_windows, "linux": build_linux}
     if target == "check":
         sys.exit(0 if windows_fingerprints_ok() else "Windows fingerprints are out of date: run build.py windows")
     if target not in (*builders, "all"):
@@ -95,9 +142,11 @@ def main():
         print(f"Building {name}...")
         made.append(builders[name]())
     with open(os.path.join(DIST, "SHA256SUMS"), "w") as sums:
-        for path in sorted(os.listdir(DIST)):
-            if path != "SHA256SUMS":
-                sums.write(f"{hashlib.sha256(open(os.path.join(DIST, path), 'rb').read()).hexdigest()}  {path}\n")
+        for root, _, files in os.walk(DIST):
+            for name in sorted(files):
+                rel = os.path.relpath(os.path.join(root, name), DIST).replace(os.sep, "/")
+                if rel != "SHA256SUMS":
+                    sums.write(f"{hashlib.sha256(open(os.path.join(root, name), 'rb').read()).hexdigest()}  {rel}\n")
     print("\nBuilt:")
     for path in made:
         print(f"  {os.path.relpath(path, os.path.dirname(HERE))}  ({os.path.getsize(path):,} bytes)")
