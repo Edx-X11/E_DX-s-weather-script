@@ -1,0 +1,1 @@
+EDX Live Weather · free and open source under the [GNU GPL v3.0](https://github.com/Edx-X11/E_DX-s-weather-script/blob/main/LICENSE) · by [EDX_X11](https://github.com/Edx-X11) · Weather data by [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0)

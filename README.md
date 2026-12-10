@@ -381,6 +381,8 @@ Only the current version is listed. Users who need an older one can still use it
 
 ## Security and privacy
 
+> 💗 **Peace of mind for you, the user <3.** No accounts, no tracking, nothing about you stored, and E_DX can't see your IP address or location. The [wiki's Security and Privacy page](https://github.com/Edx-X11/E_DX-s-weather-script/wiki/Security-and-Privacy) explains every detail.
+
 **What leaves your device:**
 - **Weather requests:** requests for weather data to GitHub Pages, Open-Meteo and, for "My location", the Cloudflare Worker. Each of these sees the requester's IP address, as any website does.
 - **Nothing else:** no accounts, no tracking, no analytics, and no cookies.
@@ -395,8 +397,9 @@ Only the current version is listed. Users who need an older one can still use it
 
 | App | Protection |
 |---|---|
-| **All three boards** | Text is stripped of control and text-direction characters and length-limited. Numbers must be real and within sane ranges. Weather types come from a fixed list. |
-| **VRChat board** | Unity rich-text tags in the data are ignored. |
+| **Every board** | Each value must be the right type (text or number). An unknown weather type gets the neutral cloud colour. |
+| **VRChat board** | Unity rich text is off on every text field, so tags in the data show as plain text. Text boxes are a fixed size. |
+| **Windows and Linux apps** | Text is stripped of control and text-direction characters and length-limited. Numbers must be finite and not absurd, and UTC offsets within ±15 h. |
 | **Windows app** | A Content-Security-Policy allows only the page's own script (pinned by its SHA-256) and the three weather hosts. It also has a 15 s timeout, a 256 KB size cap and no redirects, and it runs in Edge's sandbox in its own profile with extensions off. The shortcut maker checks `index.html`'s fingerprint and that Edge is signed by Microsoft. The scripts can be signed as EDX_X11. |
 | **Terminal app** | HTTPS only, no redirects, timeout and size cap. Terminal escape codes are stripped, so a bad reply can't control your terminal. |
 | **Classic checker** | Your API key stays in `api_key.txt` or an environment variable. `.gitignore` keeps it out of git. |
