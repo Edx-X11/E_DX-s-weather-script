@@ -31,6 +31,22 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: "vrchat/windows-app/src-tauri -> target"
+      - name: Use the release's version for the app
+        shell: pwsh
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          if ($env:VERSION -notmatch '^\d+\.\d+\.\d+$') { throw "Version must look like 1.0.0" }
+          # the same number in all three places, so the files, Settings > Apps and the app itself agree
+          foreach ($f in 'src-tauri/tauri.conf.json', 'package.json') {
+            $t = Get-Content $f -Raw
+            $t = [regex]::Replace($t, '"version":\s*"[^"]*"', '"version": "' + $env:VERSION + '"', 1)
+            [IO.File]::WriteAllText((Resolve-Path $f), $t)
+          }
+          $c = Get-Content src-tauri/Cargo.toml -Raw
+          $c = [regex]::Replace($c, '(?m)^version\s*=\s*"[^"]*"', 'version = "' + $env:VERSION + '"', 1)
+          [IO.File]::WriteAllText((Resolve-Path src-tauri/Cargo.toml), $c)
+          Select-String -Path src-tauri/tauri.conf.json, package.json, src-tauri/Cargo.toml -Pattern '"?version"?\s*[:=]' | Select-Object -First 3
       - name: Install the Tauri CLI
         run: npm install --no-audit --no-fund
       - name: Build the .exe and installers
