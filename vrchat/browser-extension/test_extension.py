@@ -36,7 +36,11 @@ async def main():
         page.on("console", lambda m: errors.append(m.text) if m.type=="error" else None)
         await page.set_viewport_size({"width":640,"height":448})
         await page.goto(f"chrome-extension://{ext_id}/popup.html")
-        await page.wait_for_function("document.getElementById('place').textContent !== 'Loading...'", timeout=30000)
+        # (a polling loop, not wait_for_function: the extension's Content Security Policy rightly blocks the eval that uses)
+        for _ in range(60):
+            if (await page.text_content("#place")) != "Loading...":
+                break
+            await page.wait_for_timeout(500)
         await page.wait_for_timeout(800)
         place=await page.text_content("#place"); temp=await page.text_content("#temp")
         print("popup shows:", place, temp, "|", await page.text_content("#desc"))
