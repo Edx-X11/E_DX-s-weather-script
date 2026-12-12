@@ -2,6 +2,21 @@
 
 Everything notable in EDX Live Weather (formerly E_DX's Weather Script). Open source under the [GNU GPL v3.0](LICENSE), by EDX_X11.
 
+## Weather Board 1.1.0
+
+### Browser extension (Chrome, Edge, Brave, Opera and Firefox)
+
+- **New: EDX Live Weather in your browser's toolbar.** The popup is the same board as every other version, with the same six places, **My location**, **Refresh** and °C/°F.
+- **The temperature on the toolbar button.** It shows the place you picked, refreshes every 30 minutes, and its colour follows the weather. You can switch it off in the extension's options.
+- **Private by design:**
+  - No account, no tracking and no extra permissions: just storage and a 30-minute timer.
+  - The extension can only connect to the three weather services the board already uses.
+  - In Firefox, **My location** is an optional permission that Firefox asks for the first time you use it. Without it, the extension sends nothing that identifies you.
+- **Tested for real:** GitHub builds the extension on every change, loads it into Chromium against the live weather services, and runs Mozilla's add-on checks on the Firefox version.
+- **Releases** include the extension for Chrome and for Firefox. With Mozilla API keys in the repository's secrets, a Firefox `.xpi` signed by Mozilla is attached too.
+
+**Unchanged:** the VRChat board, the VCC package, and the Windows and Linux apps.
+
 ## Weather Board 1.0.1
 
 ### Windows app (.exe and .msi)
