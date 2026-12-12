@@ -2,6 +2,13 @@
 
 Everything notable in EDX Live Weather (formerly E_DX's Weather Script). Open source under the [GNU GPL v3.0](LICENSE), by EDX_X11.
 
+## Weather Board 1.1.1
+
+- **Firefox extension, signed by Mozilla:** this release includes `edx-live-weather-1.1.1-firefox.xpi`. Open it in Firefox and click **Add**, and it stays installed (no more temporary add-on).
+- **Windows app version:** the `.exe`, `.msi` and Windows' installed-apps list now show the release's own version. 1.1.0's Windows files said 1.0.1.
+
+**Unchanged:** the VRChat board, the VCC package, the browser extension's features, and the Windows and Linux apps.
+
 ## Weather Board 1.1.0
 
 ### Browser extension (Chrome, Edge, Brave, Opera and Firefox)
