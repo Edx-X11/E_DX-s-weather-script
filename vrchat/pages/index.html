@@ -3,7 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EDX Live Weather: Multi-Platform (VRChat, Windows and Linux)</title>
+<title>EDX Live Weather: a live weather board for VRChat worlds, Windows, Linux and your browser</title>
+<meta name="description" content="Free, open-source live weather for VRChat worlds: add the board with VCC or ALCOM. Current weather, a 3-day forecast, 48 places and My location, with matching apps for Windows, Linux, Chrome and Firefox.">
+<link rel="canonical" href="https://edx-x11.github.io/E_DX-s-weather-script/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="EDX Live Weather">
+<meta property="og:title" content="EDX Live Weather: live weather for VRChat worlds">
+<meta property="og:description" content="A live weather board for VRChat worlds, with matching apps for Windows, Linux, Chrome and Firefox. Free and open source.">
+<meta property="og:url" content="https://edx-x11.github.io/E_DX-s-weather-script/">
+<meta property="og:image" content="https://raw.githubusercontent.com/Edx-X11/E_DX-s-weather-script/main/vrchat/docs/weather-board-mockup.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="author" content="Maddie/Matta (E_DX)">
+<meta name="theme-color" content="#160c12">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "EDX Live Weather", "alternateName": ["E_DX Weather Board", "EDX Weather Board", "E_DX's Weather Script"], "description": "A free, open-source live weather board for VRChat worlds (a VCC package with a one-click Unity setup tool), with matching apps for Windows, the Linux terminal, and Chrome and Firefox.", "url": "https://edx-x11.github.io/E_DX-s-weather-script/", "applicationCategory": "UtilitiesApplication", "applicationSubCategory": "Weather", "operatingSystem": "VRChat (Unity), Windows 10, Windows 11, Linux, macOS, Chrome, Firefox", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "downloadUrl": "https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest", "author": {"@type": "Person", "name": "Maddie/Matta", "alternateName": "E_DX", "url": "https://maddie.etworks.xyz/"}, "sameAs": ["https://github.com/Edx-X11/E_DX-s-weather-script"]}</script>
 <style>
   body { margin: 0; font-family: system-ui, sans-serif; background: #160c12; color: #f1dfe3; }
   main { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
@@ -24,8 +36,8 @@
 <body>
 <main>
   <h1>EDX Live Weather</h1>
-  <p style="margin:0 0 8px;color:#e7a3ad">Multi-Platform: VRChat, Windows and Linux</p>
-  <p>Live weather for VRChat worlds, the Windows desktop and the Linux terminal. Worlds load <code>weather.json</code> from this site. <span id="u"></span> <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)</p>
+  <p style="margin:0 0 8px;color:#e7a3ad">Live weather for VRChat worlds, Windows, Linux and your browser</p>
+  <p>A live weather board for VRChat worlds: current weather, a 3-day forecast, 48 places and My location, with the same board on the Windows desktop, in the Linux terminal and in Chrome and Firefox. Worlds load <code>weather.json</code> from this site. <span id="u"></span> <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0)</p>
   <section class="vcc">
     <b>Add the weather board to your VRChat world</b>
     <p style="margin:6px 0 0">With the VRChat Creator Companion (VCC) or ALCOM open, click:</p>
@@ -34,6 +46,16 @@
       <code>https://edx-x11.github.io/E_DX-s-weather-script/vpm.json</code></p>
     <p class="s" style="margin:8px 0 0">Open source (GPL-3.0) by EDX_X11 &middot; <a href="https://github.com/Edx-X11/E_DX-s-weather-script">Source and setup guide</a></p>
   </section>
+  <section class="vcc">
+    <b>Get it for your computer</b>
+    <ul class="s" style="margin:8px 0 0;padding-left:1.2em;line-height:1.7">
+      <li><b style="display:inline">Windows 10 and 11:</b> an installer (.exe or .msi) or a portable app</li>
+      <li><b style="display:inline">Linux:</b> the board in your terminal (also works on macOS)</li>
+      <li><b style="display:inline">Chrome, Edge, Brave, Opera and Firefox:</b> an extension with the temperature on the toolbar button</li>
+    </ul>
+    <a class="btn" href="https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest">Download the latest release</a>
+  </section>
+  <h2 style="color:#e7a3ad;font-weight:600;font-size:1.2em;margin:0 0 12px">The weather now, in all 48 places</h2>
   <div class="grid" id="g"></div>
 </main>
 <script>

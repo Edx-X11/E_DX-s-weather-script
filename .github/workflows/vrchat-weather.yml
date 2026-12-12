@@ -42,6 +42,7 @@ jobs:
           mkdir -p _site
           python3 vrchat/generate_weather_json.py vrchat/cities.txt _site/weather.json
           cp vrchat/pages/index.html _site/index.html
+          cp vrchat/pages/sitemap.xml _site/sitemap.xml
       - name: Build the VCC package listing
         run: |
           python3 vrchat/build.py vpm
