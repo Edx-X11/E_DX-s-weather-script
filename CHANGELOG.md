@@ -2,7 +2,7 @@
 
 Everything notable in EDX Live Weather (formerly E_DX's Weather Script). Open source under the [GNU GPL v3.0](LICENSE), by EDX_X11.
 
-## Next release
+## Weather Board 1.1.2
 
 - **Light mode, Rose Dawn:** the Windows app, the Edge app and the browser extension follow your computer's light or dark setting, with a sun/moon button next to °C to switch. Your choice is remembered; picking the same as your computer goes back to following it. The extension's settings page and the website follow it too.
 
