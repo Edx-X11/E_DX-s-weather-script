@@ -1,0 +1,45 @@
+# Signs the Firefox extension of a release that's already out, and attaches the .xpi to it.
+# Actions -> Sign Firefox extension -> Run workflow (leave the box empty for the newest release).
+# Needs the AMO_API_KEY and AMO_API_SECRET secrets (addons.mozilla.org -> Tools -> Manage API Keys).
+name: Sign Firefox extension
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag, e.g. weatherboard-1.1.1 (empty = the newest release)"
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  sign:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sign and attach
+        env:
+          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+          AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          AMO_API_KEY=$(printf '%s' "$AMO_API_KEY" | tr -d '[:space:]'); AMO_API_SECRET=$(printf '%s' "$AMO_API_SECRET" | tr -d '[:space:]')
+          if [ -z "$AMO_API_KEY" ] || [ -z "$AMO_API_SECRET" ]; then echo "::error::Add the AMO_API_KEY and AMO_API_SECRET secrets first."; exit 1; fi
+          [ -n "$TAG" ] || TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          echo "Release: $TAG"
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p 'edx-live-weather-*-firefox.zip' -p SHA256SUMS -D in
+          zip=$(ls in/edx-live-weather-*-firefox.zip | head -1)
+          xpi="$(basename "${zip%.zip}").xpi"
+          mkdir firefox && (cd firefox && unzip -q "../$zip")
+          echo "Asking Mozilla to sign $(basename "$zip")"
+          npx --yes web-ext@8 sign --source-dir firefox --artifacts-dir signed --channel unlisted \
+            --api-key "$AMO_API_KEY" --api-secret "$AMO_API_SECRET" --approval-timeout 900000
+          mv signed/*.xpi "$xpi"
+          (sha256sum "$xpi"; grep -v " $xpi\$" in/SHA256SUMS) | sort -k2 > SHA256SUMS
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" "$xpi" SHA256SUMS --clobber
+          echo "Attached $xpi to $TAG"

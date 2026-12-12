@@ -117,6 +117,8 @@ jobs:
           if [ -z "$AMO_API_KEY" ] || [ -z "$AMO_API_SECRET" ]; then
             echo "No AMO_API_KEY / AMO_API_SECRET secrets, so no signed .xpi this time."; exit 0
           fi
+          # copying the key from Mozilla's page can bring spaces or a line break with it
+          AMO_API_KEY=$(printf '%s' "$AMO_API_KEY" | tr -d '[:space:]'); AMO_API_SECRET=$(printf '%s' "$AMO_API_SECRET" | tr -d '[:space:]')
           mkdir -p firefox && (cd firefox && unzip -q "../dist/edx-live-weather-$VERSION-firefox.zip")
           if npx --yes web-ext@8 sign --source-dir firefox --artifacts-dir signed --channel unlisted \
                --api-key "$AMO_API_KEY" --api-secret "$AMO_API_SECRET" --approval-timeout 900000; then
