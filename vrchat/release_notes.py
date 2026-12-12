@@ -35,6 +35,9 @@ def main():
 | `EDX-Live-Weather_*_x64_portable.exe` | Windows 10/11 app with no install: run it from anywhere |
 | `EDX-Weather-Windows.zip` | Windows 10/11 Edge-window version, signable as EDX_X11 (the original) |
 | `edx-weather-linux.tar.gz` | Linux terminal app |
+| `edx-live-weather-*-chrome.zip` | browser extension for Chrome, Edge, Brave and Opera (unzip, then **Load unpacked**) |
+| `edx-live-weather-*-firefox.xpi` | browser extension for Firefox, signed by Mozilla: open it in Firefox to install (when this release has one) |
+| `edx-live-weather-*-firefox.zip` | browser extension for Firefox, unsigned (for checking, or **Load Temporary Add-on**) |
 | `SHA256SUMS` | checksums for all of the above |
 
 Setup for every platform is in the [README](https://github.com/Edx-X11/E_DX-s-weather-script#readme).

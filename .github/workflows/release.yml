@@ -75,7 +75,7 @@ jobs:
       - name: Check the Windows security fingerprints
         run: python3 vrchat/build.py check
 
-      - name: Build Unity, VCC, Windows and Linux
+      - name: Build Unity, VCC, Windows, Linux and the browser extension
         run: python3 vrchat/build.py all
 
       - name: Add the Windows app files
@@ -86,6 +86,29 @@ jobs:
 
       - name: Add the Windows app files to SHA256SUMS
         run: (cd dist/windows-app && sha256sum *) >> dist/SHA256SUMS
+
+      # Firefox only installs extensions Mozilla has signed. With an addons.mozilla.org API key in the repository's
+      # secrets (AMO_API_KEY and AMO_API_SECRET), the release gets a signed .xpi that installs in one click.
+      # Without them, this step does nothing and the .zip is still attached.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sign the Firefox extension
+        env:
+          AMO_API_KEY: ${{ secrets.AMO_API_KEY }}
+          AMO_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+        run: |
+          if [ -z "$AMO_API_KEY" ] || [ -z "$AMO_API_SECRET" ]; then
+            echo "No AMO_API_KEY / AMO_API_SECRET secrets, so no signed .xpi this time."; exit 0
+          fi
+          mkdir -p firefox && (cd firefox && unzip -q "../dist/edx-live-weather-$VERSION-firefox.zip")
+          if npx --yes web-ext@8 sign --source-dir firefox --artifacts-dir signed --channel unlisted \
+               --api-key "$AMO_API_KEY" --api-secret "$AMO_API_SECRET" --approval-timeout 900000; then
+            mv signed/*.xpi "dist/edx-live-weather-$VERSION-firefox.xpi"
+            (cd dist && sha256sum "edx-live-weather-$VERSION-firefox.xpi") >> dist/SHA256SUMS
+          else
+            echo "::warning::Mozilla didn't sign the extension this time; the release still has the .zip."
+          fi
 
       - name: Write the release notes
         run: python3 vrchat/release_notes.py "$VERSION" > notes.md
@@ -102,5 +125,8 @@ jobs:
             dist/EDX-Weather-Windows.zip \
             dist/windows-app/* \
             dist/edx-weather-linux.tar.gz \
+            dist/edx-live-weather-*-chrome.zip \
+            dist/edx-live-weather-*-firefox.zip \
+            $(ls dist/edx-live-weather-*-firefox.xpi 2>/dev/null) \
             dist/SHA256SUMS
           echo "Released: $(gh release view "weatherboard-$VERSION" --json url --jq .url)"
