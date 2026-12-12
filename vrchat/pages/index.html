@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>EDX Live Weather: a live weather board for VRChat worlds, Windows, Linux and your browser</title>
-<meta name="description" content="Free, open-source live weather for VRChat worlds: add the board with VCC or ALCOM. Current weather, a 3-day forecast, 48 places and My location, with matching apps for Windows, Linux, Chrome and Firefox.">
+<title>EDX Live Weather: live weather board for VRChat worlds and desktop</title>
+<meta name="description" content="Free live weather board for VRChat worlds: add it with VCC or ALCOM. 48 places and a 3-day forecast, plus apps for Windows, Linux, Chrome and Firefox.">
+<meta name="robots" content="index, follow">
 <link rel="canonical" href="https://edx-x11.github.io/E_DX-s-weather-script/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="EDX Live Weather">
@@ -15,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="author" content="Maddie/Matta (E_DX)">
 <meta name="theme-color" content="#160c12">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "EDX Live Weather", "alternateName": ["E_DX Weather Board", "EDX Weather Board", "E_DX's Weather Script"], "description": "A free, open-source live weather board for VRChat worlds (a VCC package with a one-click Unity setup tool), with matching apps for Windows, the Linux terminal, and Chrome and Firefox.", "url": "https://edx-x11.github.io/E_DX-s-weather-script/", "applicationCategory": "UtilitiesApplication", "applicationSubCategory": "Weather", "operatingSystem": "VRChat (Unity), Windows 10, Windows 11, Linux, macOS, Chrome, Firefox", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "downloadUrl": "https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest", "author": {"@type": "Person", "name": "Maddie/Matta", "alternateName": "E_DX", "url": "https://maddie.etworks.xyz/"}, "sameAs": ["https://github.com/Edx-X11/E_DX-s-weather-script"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "EDX Live Weather", "alternateName": ["E_DX Weather Board", "EDX Weather Board", "E_DX's Weather Script"], "description": "A free, open-source live weather board for VRChat worlds (a VCC package with a one-click Unity setup tool), with matching apps for Windows, the Linux terminal, and Chrome and Firefox.", "url": "https://edx-x11.github.io/E_DX-s-weather-script/", "applicationCategory": "UtilitiesApplication", "applicationSubCategory": "Weather", "operatingSystem": "VRChat (Unity), Windows 10, Windows 11, Linux, macOS, Chrome, Firefox", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "license": "https://www.gnu.org/licenses/gpl-3.0.html", "downloadUrl": "https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest", "author": {"@type": "Person", "name": "Maddie/Matta", "alternateName": "E_DX", "url": "https://maddie.etworks.xyz/", "sameAs": ["https://github.com/Edx-X11", "https://orcid.org/0009-0005-7074-9329"]}, "sameAs": ["https://github.com/Edx-X11/E_DX-s-weather-script"]}</script>
 <style>
   body { margin: 0; font-family: system-ui, sans-serif; background: #160c12; color: #f1dfe3; }
   main { max-width: 960px; margin: 0 auto; padding: 32px 20px; }
@@ -58,6 +59,15 @@
   <h2 style="color:#e7a3ad;font-weight:600;font-size:1.2em;margin:0 0 12px">The weather now, in all 48 places</h2>
   <div class="grid" id="g"></div>
 </main>
+<footer class="s" style="max-width:1100px;margin:28px auto 0;padding:20px 16px 32px;border-top:1px solid #331a26;line-height:1.7">
+  EDX Live Weather, made by <a href="https://maddie.etworks.xyz/">Maddie/Matta (E_DX)</a>. Free and open source under the GPL-3.0 licence:
+  <a href="https://github.com/Edx-X11/E_DX-s-weather-script">source on GitHub</a>.<br>
+  <nav aria-label="More by E_DX" style="display:inline">More by E_DX:
+    <a href="https://quill.etworks.xyz/">EDX Quill</a>,
+    <a href="https://edx-x11.github.io/rbi/">RBI Archive</a>,
+    <a href="https://edx-x11.github.io/EDX-Screen-Terminal-Plus/">EDX Screen Terminal Plus</a> and
+    <a href="https://edx-x11.github.io/E_DX-Rose/">E_DX Rose</a>.</nav>
+</footer>
 <script>
 fetch("weather.json", { cache: "no-store" }).then(r => r.json()).then(d => {
   document.getElementById("u").textContent = "Updated " + d.updated + ". " + d.source + ".";
