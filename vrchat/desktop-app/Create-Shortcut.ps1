@@ -13,7 +13,7 @@
 # nothing from your normal browsing can reach it.
 $ErrorActionPreference = 'Stop'
 
-$ExpectedPageHash = '276594B24E1EFA7DB5EFB17FEC8DD54EBCE2A2D9BDE1A3783DFB3CE5F8F64BE9'
+$ExpectedPageHash = '2B930F94409813C16D17EB151CF0C304F226E77F79A55B6F139F3D2D9DC587C4'
 
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $page = Join-Path $here 'index.html'
