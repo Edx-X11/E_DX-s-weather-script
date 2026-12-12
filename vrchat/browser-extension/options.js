@@ -1,5 +1,8 @@
 // Part of EDX Live Weather, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 const api = globalThis.browser ?? globalThis.chrome;
+
+// the theme picked with the board's theme button (the popup keeps it in this extension's storage too)
+try { const t = JSON.parse(localStorage.getItem("edx-weather:theme")); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch {}
 const box = document.getElementById("badge");
 
 api.storage.local.get("badge").then(({ badge = true }) => { box.checked = badge; });

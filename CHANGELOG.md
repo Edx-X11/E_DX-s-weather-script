@@ -2,6 +2,12 @@
 
 Everything notable in EDX Live Weather (formerly E_DX's Weather Script). Open source under the [GNU GPL v3.0](LICENSE), by EDX_X11.
 
+## Next release
+
+- **Light mode, Rose Dawn:** the Windows app, the Edge app and the browser extension follow your computer's light or dark setting, with a sun/moon button next to °C to switch. Your choice is remembered; picking the same as your computer goes back to following it. The extension's settings page and the website follow it too.
+
+**Unchanged:** the VRChat board stays dark, and the Linux terminal board uses your terminal's colours.
+
 ## Weather Board 1.1.1
 
 - **Firefox extension, signed by Mozilla:** this release includes `edx-live-weather-1.1.1-firefox.xpi`. Open it in Firefox and click **Add**, and it stays installed (no more temporary add-on).

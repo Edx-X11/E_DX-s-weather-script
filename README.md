@@ -225,7 +225,9 @@ To uninstall: **Settings → Apps → EDX Live Weather → Uninstall**. Full gui
 3. **Install:** double-click **`Create Shortcut.cmd`**. It puts **E_DX Weather** on your Desktop and in the Start menu.
 4. **Pin it (optional):** open it, right-click its taskbar icon and choose **Pin to taskbar**.
 
-**Your choices are remembered:** the place you picked and your units are kept in the app's own Edge profile. To uninstall, delete the shortcuts, the folder and `%LOCALAPPDATA%\EDX_X11\EDX Weather`.
+**Light or dark:** the app follows Windows' light or dark setting (Rose Dawn or E_DX Rose); the sun/moon button next to °C switches it.
+
+**Your choices are remembered:** the place you picked, your units and your theme are kept in the app's own Edge profile. To uninstall, delete the shortcuts, the folder and `%LOCALAPPDATA%\EDX_X11\EDX Weather`.
 
 > The EDX_X11 certificate is self-made, so it's trusted on your PC only. If you share the app, other people's Windows shows "unknown publisher" unless they import `EDX_X11.cer`. Removing that warning for everyone needs a paid certificate from a certificate authority.
 
