@@ -1,0 +1,19 @@
+/* Part of EDX Live Weather, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE. E_DX Rose colours. */
+:root { color-scheme: dark; }
+body { margin: 0; background: #160c12; color: #f1dfe3; font: 16px/1.55 "Segoe UI", system-ui, sans-serif; }
+main { max-width: 40rem; min-height: 100vh; box-sizing: border-box; padding: 1.5rem 1.75rem 2rem; border-left: 6px solid #e7a3ad; }
+h1 { margin: 0 0 0.25rem; font-size: 1.6rem; color: #e7a3ad; }
+h2 { margin: 1.75rem 0 0.5rem; font-size: 1.1rem; color: #f3c1c9; }
+.lede { color: #b9a0a7; margin: 0; }
+.note { color: #b9a0a7; margin: 0.4rem 0 0; }
+ul.note { padding-left: 1.2rem; }
+ul.note li { margin-bottom: 0.35rem; }
+strong { color: #f1dfe3; }
+.row { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; }
+input[type=checkbox] { width: 1.15rem; height: 1.15rem; accent-color: #c46b78; }
+button { margin-top: 0.6rem; font: inherit; font-weight: 600; color: #f1dfe3; background: #331a26; border: 1px solid #4a2735;
+         border-radius: 6px; padding: 0.45rem 1rem; cursor: pointer; }
+button:hover { border-color: #e7a3ad; }
+:focus-visible { outline: 2px solid #f3c1c9; outline-offset: 2px; }
+a { color: #f3c1c9; }
+.foot { margin-top: 2rem; font-size: 0.9rem; color: #9e8c99; }
