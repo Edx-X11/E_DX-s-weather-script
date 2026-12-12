@@ -1,4 +1,4 @@
-# Builds E_DX Weather for Unity, VCC, Windows (Edge app, .exe and .msi) and Linux and attaches the files to the run
+# Builds E_DX Weather for Unity, VCC, Windows (Edge app, .exe and .msi), Linux and browsers, and attaches the files to the run
 # (Actions -> Build weather apps -> a run -> Artifacts).
 name: Build weather apps
 
@@ -46,6 +46,36 @@ jobs:
         with:
           name: SHA256SUMS
           path: dist/SHA256SUMS
+
+  # The browser extension: built for Chrome (and Edge, Brave, Opera) and Firefox, then loaded into a real Chromium
+  # against the real weather services, and checked with Mozilla's own add-on linter.
+  extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: python3 vrchat/build.py extension
+      - name: Test it in Chromium
+        run: |
+          pip install --quiet playwright
+          python3 -m playwright install --with-deps chromium > /dev/null
+          mkdir -p unpacked && (cd unpacked && unzip -q ../dist/edx-live-weather-*-chrome.zip)
+          python3 vrchat/browser-extension/test_extension.py "$PWD/unpacked"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Mozilla's add-on checks (the same as addons.mozilla.org runs)
+        run: |
+          mkdir -p firefox && (cd firefox && unzip -q ../dist/edx-live-weather-*-firefox.zip)
+          npx --yes web-ext@8 lint --source-dir firefox --self-hosted=false --warnings-as-errors=false
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EDX-Live-Weather-Browser-Extension
+          path: |
+            dist/edx-live-weather-*-chrome.zip
+            dist/edx-live-weather-*-firefox.zip
+            extension-popup.png
+            extension-options.png
 
   # The installable Windows app (.exe and .msi). A separate job on Windows, so it
   # can't affect the Unity, VCC, Edge or Linux builds.

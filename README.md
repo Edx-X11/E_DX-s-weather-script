@@ -1,6 +1,6 @@
 # EDX Live Weather: Multi-Platform (VRChat, Windows and Linux)
 
-**Live weather for VRChat worlds, your Windows desktop and your Linux terminal**, plus the original Python weather checker.
+**Live weather for VRChat worlds, your Windows desktop, your Linux terminal and your browser's toolbar**, plus the original Python weather checker.
 
 [![Latest release](https://img.shields.io/github/v/release/Edx-X11/E_DX-s-weather-script?filter=weatherboard-*&label=release&color=c46b78)](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)
 [![Open source: GPL-3.0](https://img.shields.io/badge/open%20source-GPL--3.0-c46b78)](LICENSE)
@@ -20,6 +20,7 @@ This project is **free and open source** under the [GNU General Public License v
 |---|---|
 | **In my VRChat world** | Click **[Add to VCC](https://edx-x11.github.io/E_DX-s-weather-script/)**, add **E_DX Weather Board** to your world project, then drag `EDX Weather Board.prefab` into your scene. [Full steps](#setup-vrchat-world-unity) |
 | **On my Windows desktop** | Download `EDX-Live-Weather_<version>_x64-setup.exe` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)** and run it. No admin needed. [Full steps](#setup-windows-desktop-app) |
+| **In my browser** | Download the extension for your browser from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)**. [Full steps](#setup-browser-extension) |
 | **In my Linux terminal** | Download `edx-weather-linux.tar.gz` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)**, then `tar -xzf edx-weather-linux.tar.gz && cd edx-weather && ./install.sh`. [Full steps](#setup-linux-terminal-app) |
 
 Like it? A ⭐ on the repo helps other people find it.
@@ -35,6 +36,7 @@ Like it? A ⭐ on the repo helps other people find it.
 - [Setup: VRChat world (Unity)](#setup-vrchat-world-unity)
 - [Setup: Windows desktop app](#setup-windows-desktop-app)
 - [Setup: Linux terminal app](#setup-linux-terminal-app)
+- [Setup: browser extension](#setup-browser-extension)
 - [Setup: classic Python weather checker](#setup-classic-python-weather-checker)
 - [Running your own copy (forks)](#running-your-own-copy-forks)
 - [Building from source](#building-from-source)
@@ -56,6 +58,7 @@ What's new: see [CHANGELOG.md](CHANGELOG.md).
 | **Windows app** | Windows 10 / 11 | The same board as a real installable app (`.exe` / `.msi`) | `EDX-Live-Weather_<version>_x64-setup.exe`, `.msi` or portable `.exe` |
 | **Edge-window app** | Windows 10 / 11 | The original: the board in an Edge app window, signable as EDX_X11 | `EDX-Weather-Windows.zip` |
 | **Terminal app** | Linux (any distro), also macOS | The same board drawn in your terminal | `edx-weather-linux.tar.gz` |
+| **Browser extension** | Chrome, Edge, Brave, Opera, Firefox | The same board in a toolbar popup, with the temperature on the button | `edx-live-weather-<version>-chrome.zip`, `-firefox.xpi` or `-firefox.zip` |
 | **Classic weather checker** | Linux, Windows, macOS | The original Python app (PyQt5 window plus terminal version) using OpenWeatherMap | this repo's root |
 
 All three boards share the same look, places and data:
@@ -261,6 +264,34 @@ Your settings are kept in `~/.config/edx-weather/settings.json`. More detail: [`
 
 ---
 
+## Setup: browser extension
+
+The board in your browser's toolbar. Click the button for the full board; the button itself shows the temperature of the place you picked, refreshed every 30 minutes and coloured like the board's accent bar.
+
+### Chrome, Edge, Brave and Opera
+
+1. Download `edx-live-weather-<version>-chrome.zip` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)** and unzip it somewhere it can stay.
+2. Open the extensions page (`chrome://extensions`, `edge://extensions`, `brave://extensions` or `opera://extensions`) and turn on **Developer mode**.
+3. Click **Load unpacked** and choose the unzipped folder.
+4. Pin **EDX Live Weather** from the puzzle-piece menu so it stays on the toolbar.
+
+### Firefox (140 or newer)
+
+- **Signed version (when the release has one):** open `edx-live-weather-<version>-firefox.xpi` in Firefox (drag it onto a Firefox window) and click **Add**. It stays installed and Firefox keeps it.
+- **Unsigned version, for trying it out:** open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and choose `edx-live-weather-<version>-firefox.zip`. Firefox removes it when it closes.
+
+In Firefox, **My location** is optional: the first time you click it, Firefox asks whether to let the extension send your request to the location server. You can change this later in the extension's options.
+
+### Settings
+
+Right-click the toolbar button → **Options** (Firefox: **Manage Extension → Preferences**) to turn the temperature badge off or, in Firefox, change the location permission.
+
+### What it can reach
+
+The extension asks for no website access, only storage and a 30-minute timer. Its Content Security Policy lets it connect only to the three weather services the board already uses (see [Security and privacy](#security-and-privacy)). The popup is built from the same `desktop-app/index.html` as the Windows apps, so it has the same checks on every value it shows.
+
+---
+
 ## Setup: classic Python weather checker
 
 The original app: add places, pick one, see its weather. It comes in two versions:
@@ -350,6 +381,7 @@ python3 vrchat/build.py check      # only verify the Windows security fingerprin
 | Windows `.exe` / `.msi` | Not built by `build.py`. Build them on Windows from [`vrchat/windows-app`](vrchat/windows-app/README.md#build-it-yourself), or let GitHub build them (the **Build weather apps** workflow). |
 | `windows` | `dist/EDX-Weather-Windows.zip`. It refreshes the app's security fingerprints first, so sign it again afterwards with `Sign App.cmd`. |
 | `linux` | `dist/edx-weather-linux.tar.gz` |
+| `extension` | `dist/edx-live-weather-<version>-chrome.zip` and `-firefox.zip`, the browser extension. The popup is made from `desktop-app/index.html` |
 | `all` | everything above, plus `dist/SHA256SUMS` |
 
 Every push that changes `vrchat/` builds all three on GitHub, under the **Build weather apps** workflow.
@@ -358,6 +390,12 @@ Every push that changes `vrchat/` builds all three on GitHub, under the **Build 
 
 1. Add a `## Weather Board <version>` section to [`CHANGELOG.md`](CHANGELOG.md) and push it.
 2. Go to **Actions → Release weather apps → Run workflow** and type the version, for example `1.1.0`.
+
+### Publishing the browser extension
+
+- **Firefox, signed with every release:** sign in at [addons.mozilla.org](https://addons.mozilla.org/developers/), open **Tools → Manage API Keys**, and add the two values as repository secrets named `AMO_API_KEY` (the JWT issuer) and `AMO_API_SECRET` (the JWT secret). From then on, the release workflow asks Mozilla to sign the Firefox version (as an unlisted add-on, not shown on the store) and attaches the `.xpi`.
+- **Listing on addons.mozilla.org:** submit `edx-live-weather-<version>-firefox.zip` at **Submit a New Add-on → On this site**. The extension declares its data use the way Mozilla requires: nothing by default, and **location** only when someone turns on My location.
+- **Chrome Web Store** (also covers Edge, Brave and Opera users): register at the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole) (a one-time fee), upload `edx-live-weather-<version>-chrome.zip`, and fill in the privacy form. It uses storage and alarms only, and the location server sees the visitor's IP address when they use My location.
 
 The workflow builds everything, takes the notes from the changelog, and publishes the release `weatherboard-<version>` with every download attached:
 - the `.unitypackage`
@@ -449,6 +487,7 @@ E_DX-s-weather-script/
 │   ├── desktop-app/                the board page + Edge-window app and EDX_X11 signing scripts
 │   ├── windows-app/                installable Windows app (.exe / .msi), built with Tauri
 │   ├── terminal/                   Linux terminal app + installer
+│   ├── browser-extension/          browser extension (its popup is built from desktop-app/)
 │   ├── vpm/com.edx-x11.weatherboard/  the VCC package (installer + package.json)
 │   ├── location-worker/            Cloudflare Worker for "My location"
 │   ├── pages/                      the small status page on GitHub Pages

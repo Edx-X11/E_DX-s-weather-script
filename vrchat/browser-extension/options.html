@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Part of EDX Live Weather, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EDX Live Weather settings</title>
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+<main>
+  <h1>EDX Live Weather</h1>
+  <p class="lede">Live weather in your toolbar: the same board as the VRChat world, the Windows app and the Linux terminal app.</p>
+
+  <section>
+    <h2>Toolbar badge</h2>
+    <label class="row"><input type="checkbox" id="badge"> <span>Show the temperature on the toolbar button</span></label>
+    <p class="note">It shows the place you picked in the popup and refreshes every 30 minutes. Its colour follows the weather.</p>
+  </section>
+
+  <section id="location-section" hidden>
+    <h2>My location</h2>
+    <p id="location-state" class="note"></p>
+    <button type="button" id="location">Allow My location</button>
+  </section>
+
+  <section>
+    <h2>Privacy</h2>
+    <ul class="note">
+      <li>No account, no tracking, no analytics and no cookies.</li>
+      <li>The weather for the six places comes from a file on GitHub Pages, updated every 30 minutes.</li>
+      <li><strong>My location</strong> asks E_DX's weather server, which works out your rough area from your IP address and stores nothing. With a VPN on, it's the VPN's location.</li>
+      <li>Your choices (place, °C or °F, the badge) stay in this browser.</li>
+    </ul>
+  </section>
+
+  <p class="foot">Open source (GPL-3.0) by EDX_X11. <a href="https://github.com/Edx-X11/E_DX-s-weather-script" target="_blank" rel="noopener noreferrer">Source code and help</a>. Weather data by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo.com</a>.</p>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

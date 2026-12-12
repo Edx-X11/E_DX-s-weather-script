@@ -5,7 +5,8 @@
     python3 vrchat/build.py vpm        -> dist/vpm.json + dist/vpm/*.zip        (VRChat Creator Companion package)
     python3 vrchat/build.py windows    -> dist/EDX-Weather-Windows.zip         (desktop app)
     python3 vrchat/build.py linux      -> dist/edx-weather-linux.tar.gz        (terminal app)
-    python3 vrchat/build.py all        -> all three, plus dist/SHA256SUMS
+    python3 vrchat/build.py extension  -> dist/edx-live-weather-<v>-chrome.zip and -firefox.zip (browser extension)
+    python3 vrchat/build.py all        -> all of them, plus dist/SHA256SUMS
     python3 vrchat/build.py check      -> only verify the Windows security fingerprints
 
 The Windows build refreshes the app's two fingerprints first: the script hash in
@@ -32,6 +33,10 @@ WINDOWS_FILES = ["index.html", "edx-weather.ico", "Create-Shortcut.ps1", "Create
                  "Sign-WindowsApp.ps1", "Sign App.cmd", "README.md"]
 LINUX_FILES = ["edx-weather", "install.sh", "README.md"]
 VPM_SOURCE = os.path.join(HERE, "vpm", "com.edx-x11.weatherboard")
+EXTENSION = os.path.join(HERE, "browser-extension")
+EXTENSION_FILES = ["background.js", "popup-extra.js", "options.html", "options.css", "options.js"]
+FIREFOX_ID = "edx-live-weather@edx-x11.github.io"
+WEATHER_HOSTS = "https://edx-weather.m-simpson-unix.workers.dev https://edx-x11.github.io https://api.open-meteo.com"
 # Where GitHub Pages serves the VCC listing and package zips (forks: change this)
 PAGES_BASE = "https://edx-x11.github.io/E_DX-s-weather-script"
 LISTING = {"name": "E_DX Packages", "id": "com.edx-x11.vpm", "author": "EDX_X11",
@@ -138,9 +143,89 @@ def build_vpm():
     return zip_path
 
 
+def weather_version():
+    """The release's version: $VERSION when the release workflow sets it, else the newest in CHANGELOG.md."""
+    v = os.environ.get("VERSION", "").strip()
+    if not v:
+        with open(os.path.join(os.path.dirname(HERE), "CHANGELOG.md"), encoding="utf-8") as f:
+            m = re.search(r"^## Weather Board (\d+\.\d+\.\d+)", f.read(), re.M)
+        v = m.group(1) if m else "1.0.0"
+    if not re.fullmatch(r"\d+\.\d+\.\d+", v):
+        sys.exit(f"Odd version {v!r}")
+    return v
+
+
+def build_extension():
+    """The browser extension for Chrome, Edge, Brave, Opera and Firefox. Its popup is the same board page as the
+    Edge and Windows apps (desktop-app/index.html): build.py splits its style and script into files, because an
+    extension may only run scripts from its own files."""
+    page = open(os.path.join(DESKTOP, "index.html"), encoding="utf-8").read()
+    style = re.search(r"<style>(.*?)</style>", page, re.S).group(1)
+    script = re.search(r"<script>(.*?)</script>", page, re.S).group(1)
+    markup = re.search(r"<body>(.*?)<script>", page, re.S).group(1)
+    # Firefox asks before My location sends anything (popup-extra.js answers this call)
+    gate = "  async function loadMe() {\n    try {"
+    if script.count(gate) != 1:
+        sys.exit("desktop-app/index.html changed: build_extension needs its loadMe() to start with 'try {'")
+    script = script.replace(gate, "  async function loadMe() {\n"
+                            "    if (globalThis.edxLocationAllowed && !(await globalThis.edxLocationAllowed())) { myFailed = true; return; }\n"
+                            "    try {")
+    version = weather_version()
+    common = {
+        "manifest_version": 3,
+        "name": "EDX Live Weather",
+        "version": version,
+        "description": "Live weather in your toolbar: current weather, a 3-day forecast, 6 places and My location. "
+                       "The same board as the VRChat world. Open source, no tracking.",
+        "homepage_url": "https://github.com/Edx-X11/E_DX-s-weather-script",
+        "icons": {str(n): f"icons/icon-{n}.png" for n in (16, 32, 48, 96, 128)},
+        "action": {"default_popup": "popup.html", "default_title": "EDX Live Weather",
+                   "default_icon": {str(n): f"icons/icon-{n}.png" for n in (16, 32, 48)}},
+        "options_ui": {"page": "options.html", "open_in_tab": False},
+        "permissions": ["storage", "alarms"],
+        "content_security_policy": {"extension_pages":
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+            f"connect-src {WEATHER_HOSTS}; base-uri 'none'; form-action 'none'; object-src 'none'"},
+    }
+    browsers = {
+        "chrome": dict(common, background={"service_worker": "background.js"}, minimum_chrome_version="110"),
+        "firefox": dict(common, background={"scripts": ["background.js"]}, browser_specific_settings={"gecko": {
+            "id": FIREFOX_ID, "strict_min_version": "140.0",
+            "data_collection_permissions": {"required": ["none"], "optional": ["locationInfo"]}}}),
+    }
+    popup = ("<!DOCTYPE html>\n<!-- Part of EDX Live Weather, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.\n"
+             "     Made by vrchat/build.py from desktop-app/index.html: edit that page, not this one. -->\n"
+             '<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="referrer" content="no-referrer">\n'
+             '<title>EDX Live Weather</title>\n<link rel="icon" id="favicon">\n<link rel="stylesheet" href="board.css">\n'
+             f'</head>\n<body>{markup}<script src="popup-extra.js"></script>\n<script src="board.js"></script>\n</body>\n</html>\n')
+    # the board is a 1200 x 840 canvas that scales to the window; a popup can be at most 800 x 600
+    css = style.strip() + "\n  /* the extension's popup */\n  html, body { width: 640px; height: 448px; }\n"
+    made = []
+    for name, manifest in browsers.items():
+        with tempfile.TemporaryDirectory() as tmp:
+            for f in EXTENSION_FILES:
+                shutil.copy(os.path.join(EXTENSION, f), tmp)
+            shutil.copytree(os.path.join(EXTENSION, "icons"), os.path.join(tmp, "icons"))
+            shutil.copy(os.path.join(os.path.dirname(HERE), "LICENSE"), tmp)
+            with open(os.path.join(tmp, "popup.html"), "w", encoding="utf-8") as f:
+                f.write(popup)
+            with open(os.path.join(tmp, "board.css"), "w", encoding="utf-8") as f:
+                f.write(css)
+            with open(os.path.join(tmp, "board.js"), "w", encoding="utf-8") as f:
+                f.write("// Part of EDX Live Weather, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.\n"
+                        "// Made by vrchat/build.py from desktop-app/index.html: edit that page, not this file.\n" + script.strip() + "\n")
+            with open(os.path.join(tmp, "manifest.json"), "w", encoding="utf-8") as f:
+                json.dump(manifest, f, indent=2, ensure_ascii=False)
+            out = os.path.join(DIST, f"edx-live-weather-{version}-{name}.zip")
+            _deterministic_zip(tmp, out)
+            made.append(out)
+    return made
+
+
 def main():
     target = sys.argv[1] if len(sys.argv) > 1 else "all"
-    builders = {"unity": build_unity, "vpm": build_vpm, "windows": build_windows, "linux": build_linux}
+    builders = {"unity": build_unity, "vpm": build_vpm, "windows": build_windows, "linux": build_linux,
+                "extension": build_extension}
     if target == "check":
         sys.exit(0 if windows_fingerprints_ok() else "Windows fingerprints are out of date: run build.py windows")
     if target not in (*builders, "all"):
@@ -149,7 +234,8 @@ def main():
     made = []
     for name in (builders if target == "all" else [target]):
         print(f"Building {name}...")
-        made.append(builders[name]())
+        result = builders[name]()
+        made.extend(result if isinstance(result, list) else [result])
     with open(os.path.join(DIST, "SHA256SUMS"), "w") as sums:
         for root, _, files in os.walk(DIST):
             for name in sorted(files):
