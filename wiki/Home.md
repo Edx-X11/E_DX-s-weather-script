@@ -1,6 +1,6 @@
 # EDX Live Weather wiki
 
-**Live weather for VRChat worlds, the Windows desktop and the Linux terminal.** Free and open source (GPL-3.0), made by **EDX_X11**.
+**Live weather for VRChat worlds, the Windows desktop, the Linux terminal and your browser's toolbar.** Free and open source (GPL-3.0), made by **EDX_X11**.
 
 This wiki is the full manual. If you only want something running in two minutes, the [README](https://github.com/Edx-X11/E_DX-s-weather-script#readme) has a Quick start. Come here when you want every detail.
 
@@ -17,6 +17,7 @@ This wiki is the full manual. If you only want something running in two minutes,
 | **A VRChat player** who sees the board in someone's world | [For VRChat Players](For-VRChat-Players) |
 | **On Windows** and want it on my desktop | [Windows App](Windows-App) (or [Windows Edge-Window App](Windows-Edge-Window-App)) |
 | **On Linux** and want it in my terminal | [Linux Terminal App](Linux-Terminal-App) |
+| **In my browser** (Chrome, Edge, Brave, Opera or Firefox) | [Browser Extension](Browser-Extension) |
 | **A developer** who wants to change or host it myself | [How It Works](How-It-Works) → [Running Your Own Copy](Running-Your-Own-Copy) → [Building From Source](Building-From-Source) |
 | **Stuck** | [Troubleshooting](Troubleshooting) and [FAQ](FAQ) |
 
@@ -24,7 +25,7 @@ This wiki is the full manual. If you only want something running in two minutes,
 
 ## What EDX Live Weather is
 
-The same weather board, on four platforms:
+The same weather board, everywhere you'd want it:
 
 | Part | Runs on | Get it |
 |---|---|---|
@@ -32,6 +33,7 @@ The same weather board, on four platforms:
 | **Windows app** | Windows 10 / 11 | setup `.exe`, `.msi` or portable `.exe` (from release 1.0.1) |
 | **Windows Edge-window app** | Windows 10 / 11 | `EDX-Weather-Windows.zip` |
 | **Linux terminal app** | any Linux, also macOS | `edx-weather-linux.tar.gz` |
+| **Browser extension** | Chrome, Edge, Brave, Opera, Firefox 140+ | `edx-live-weather-<version>-chrome.zip`, or `-firefox.xpi` (from release 1.1.0) |
 | **Classic weather checker** | Linux, Windows, macOS | the Python scripts in the repo root |
 
 Everything except the VCC listing is on the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)**.
@@ -51,7 +53,7 @@ Everything except the VCC listing is on the **[latest release](https://github.co
 - **Refresh:** loads the newest data
 - **°C / °F:** switches the units
 
-The look is called **Blood Moon**: dark wine-red panels with soft pink text.
+The look is called **Blood Moon**: dark wine-red panels with soft pink text. The Windows apps and the browser extension also have a light version, **Rose Dawn**, which follows your computer's light or dark setting (from release 1.1.2); the VRChat board stays dark.
 
 ---
 
@@ -65,6 +67,7 @@ The look is called **Blood Moon**: dark wine-red panels with soft pink text.
 - [Windows App](Windows-App): the installable `.exe` / `.msi`
 - [Windows Edge-Window App](Windows-Edge-Window-App): the original zip version, signing as EDX_X11
 - [Linux Terminal App](Linux-Terminal-App): install, keys and options
+- [Browser Extension](Browser-Extension): Chrome, Edge, Brave, Opera and Firefox, the toolbar badge and My location
 - [Classic Weather Checker](Classic-Weather-Checker): the original Python app
 
 **How it works**

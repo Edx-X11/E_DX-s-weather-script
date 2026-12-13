@@ -62,6 +62,18 @@ Find your problem by where it happens. If it isn't here, [open an issue](https:/
 | **The Open-Meteo link didn't open** | It opens in your default browser. Check that one is set in Settings → Apps → Default apps. |
 | **Reset everything** | Uninstall, then delete `%LOCALAPPDATA%\com.edx-x11.liveweather`. |
 
+## Browser extension
+
+| Problem | Fix |
+|---|---|
+| **"Load unpacked" isn't there** | Turn on **Developer mode** on the extensions page first. |
+| **The button shows no temperature** | Check **Show the temperature on the toolbar button** in the extension's Options. Hover over the button: if it can't reach the weather services, check your connection or a firewall blocking `edx-x11.github.io`. |
+| **Chrome: the extension disappeared** | It loads from the folder you unzipped. If you moved or deleted it, load it again. |
+| **Firefox: it's gone after restarting** | You loaded the unsigned `.zip` as a temporary add-on. Use the signed `.xpi` from the release. |
+| **Firefox: My location does nothing** | You turned the permission down. Allow it in the extension's Options (**Manage Extension → Preferences**). |
+
+More: [Browser Extension](Browser-Extension).
+
 ## Edge-window app
 
 | Problem | Fix |

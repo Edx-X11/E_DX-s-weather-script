@@ -48,8 +48,14 @@ Yes, that's what the GPL is for. Fork it, change it, share it, and keep it open 
 ### Does it need VRCFury or other packages?
 No. Only the VRChat Worlds SDK (3.10.4+).
 
+### Is there a light mode?
+Yes, from release 1.1.2. The Windows apps and the browser extension have **Rose Dawn**, a light version of the board. They follow your computer's light or dark setting, and the sun/moon button next to °C switches it. The VRChat board stays dark, and the Linux terminal board uses your terminal's colours.
+
+### Does the browser extension read the websites I visit?
+No. It asks for no website access at all, only storage (your choices) and a 30-minute timer, and it can only connect to the three weather services the board uses. See [Browser Extension](Browser-Extension).
+
 ### Is there a macOS version?
-The Linux terminal app runs on macOS as-is. There's no macOS window app yet. The Windows app is built with Tauri, which supports macOS, so it's possible in future.
+The [browser extension](Browser-Extension) works in Chrome, Edge, Brave, Opera and Firefox on macOS, and the Linux terminal app runs on macOS as-is. There's no separate macOS window app yet. The Windows app is built with Tauri, which supports macOS, so it's possible in future.
 
 ### Who made it?
-**EDX_X11** (E_DX), from Glasgow, which is why Glasgow is the first button. Find E_DX on GitHub as [Edx-X11](https://github.com/Edx-X11) or on Discord as **E_DX**.
+**EDX_X11** (E_DX), from Glasgow, which is why Glasgow is the first button. Find E_DX on GitHub as [Edx-X11](https://github.com/Edx-X11), at [etworks.xyz](https://etworks.xyz/), by email at matt@etworks.xyz, or on Discord as **spano._**.

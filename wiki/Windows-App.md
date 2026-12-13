@@ -80,7 +80,8 @@ Download `EDX-Live-Weather_<version>_x64_portable.exe`, put it anywhere, and dou
   - **Refresh**
   - **°C/°F**
 - **Resize freely:** the board scales to fit the window. The smallest size is 450 × 330.
-- **Remembered:** your place and units are kept between runs.
+- **Light or dark:** the board follows Windows' light or dark setting. The sun/moon button next to °C switches it; your choice is remembered, and picking the same as Windows goes back to following it. (From release 1.1.2.)
+- **Remembered:** your place, units and light/dark choice are kept between runs.
 - **Links:** the **Open-Meteo.com** credit opens in your normal browser.
 - **Pin it:** right-click its taskbar icon → **Pin to taskbar**.
 

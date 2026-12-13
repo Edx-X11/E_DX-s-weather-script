@@ -2,7 +2,7 @@
 
 The original Windows version: the board page opened in **Microsoft Edge's app mode** (its own window with no tabs or address bar), plus scripts that sign it as **EDX_X11** on your PC.
 
-Looking for a normal installer? See the [Windows App](Windows-App) instead. Both show the same board.
+Looking for a normal installer? See the [Windows App](Windows-App) instead. Both show the same board, including the light version (**Rose Dawn**) from release 1.1.2: it follows Windows' light or dark setting, and the sun/moon button next to °C switches it.
 
 ---
 
