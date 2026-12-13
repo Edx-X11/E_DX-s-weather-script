@@ -1,5 +1,5 @@
 // Part of E_DX's Weather Script, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
-// E_DX Weather Board - VCC package installer (by EDX_X11, GPL-3.0)
+// EDX Live Weather Board - VCC package installer (by Maddie/Matta (E_DX), GPL-3.0)
 //
 // The board's UdonSharp scripts are copied from this package into
 // Assets/EDX Assets/Weather Board/, the same place and the same file GUIDs as the

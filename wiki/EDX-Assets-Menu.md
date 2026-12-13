@@ -71,5 +71,4 @@ The same as **Create Weather Board**, but from the Hierarchy.
 
 | Message starts with | Comes from |
 |---|---|
-| `[EDX Assets]` | the setup tool in the editor: building the prefab, waiting for UdonSharp |
-| `[E_DX Weather Board]` | the VCC package installer |
+| `[EDX Assets]` | the setup tool in the editor (building the prefab, waiting for UdonSharp) and the VCC package installer (`… installed`, `… updated from …`) |

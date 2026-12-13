@@ -2,7 +2,7 @@
 
 Everything about putting the weather board in your VRChat world: requirements, three ways to install, adding the board, testing, uploading, updating and removing.
 
-> **Short version:** click **[Add to VCC](https://edx-x11.github.io/E_DX-s-weather-script/)**, add **E_DX Weather Board** to your world project, open it in Unity, and drag `EDX Weather Board.prefab` into your scene.
+> **Short version:** click **[Add to VCC](https://edx-x11.github.io/E_DX-s-weather-script/)**, add **EDX Live Weather Board** to your world project, open it in Unity, and drag `EDX Weather Board.prefab` into your scene.
 
 ---
 
@@ -45,13 +45,13 @@ Make sure **VRChat SDK - Worlds** is **3.10.4 or newer**. If it's older, click t
 
 ### 3. Add the package
 
-On **Manage Project**, find **E_DX Weather Board** and click the **+** button. If needed, VCC also adds or updates the Worlds SDK.
+On **Manage Project**, find **EDX Live Weather Board** and click the **+** button. If needed, VCC also adds or updates the Worlds SDK.
 
 ### 4. Open the project
 
 Click **Open Project**. When Unity finishes loading:
 - the package copies the board's files into **`Assets/EDX Assets/Weather Board/`**
-- the Console shows **`[E_DX Weather Board] installed`**
+- the Console shows a line starting **`[EDX Assets]`** that says the files were **installed**
 - a new **EDX Assets** menu appears in Unity's top bar, next to **Window** and **Help**
 
 **Why does a package copy files into Assets?** UdonSharp compiles scripts under `Assets/` without any extra setup. Scripts inside a package would need their own UdonSharp assembly files, which is more that can go wrong. The copied files keep the same IDs as the `.unitypackage`, so all three install methods are interchangeable.
@@ -172,7 +172,7 @@ Upload as normal from **VRChat SDK → Show Control Panel → Builder → Build 
 
 ## Update the board
 
-**VCC users:** open **Manage Project**. If a new **E_DX Weather Board** version is listed, click its update arrow, then open the project.
+**VCC users:** open **Manage Project**. If a new **EDX Live Weather Board** version is listed, click its update arrow, then open the project.
 - The new scripts are copied in automatically.
 - If you'd edited the board's own scripts, your versions are first backed up to `Assets/EDX Assets/Weather Board/Backup~/`. Folders ending in `~` are hidden from Unity.
 - If the new version changes the board's **layout**, the prefab is rebuilt. Your boards in the scene update with it.
@@ -188,7 +188,7 @@ Upload as normal from **VRChat SDK → Show Control Panel → Builder → Build 
 ## Remove the board
 
 1. Delete the boards from your scenes.
-2. **VCC:** remove **E_DX Weather Board** in **Manage Project**.
+2. **VCC:** remove **EDX Live Weather Board** in **Manage Project**.
 3. Delete the folder `Assets/EDX Assets/Weather Board/`. Delete `Assets/EDX Assets/` too if nothing else of E_DX's is in it.
 
 ---
