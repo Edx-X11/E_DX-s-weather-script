@@ -18,7 +18,7 @@ This project is **free and open source** under the [GNU General Public License v
 
 | I want it… | Do this |
 |---|---|
-| **In my VRChat world** | Click **[Add to VCC](https://edx-x11.github.io/E_DX-s-weather-script/)**, add **E_DX Weather Board** to your world project, then drag `EDX Weather Board.prefab` into your scene. [Full steps](#setup-vrchat-world-unity) |
+| **In my VRChat world** | Click **[Add to VCC](https://edx-x11.github.io/E_DX-s-weather-script/)**, add **EDX Live Weather Board** to your world project, then drag `EDX Weather Board.prefab` into your scene. [Full steps](#setup-vrchat-world-unity) |
 | **On my Windows desktop** | Download `EDX-Live-Weather_<version>_x64-setup.exe` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)** and run it. No admin needed. [Full steps](#setup-windows-desktop-app) |
 | **In my browser** | Download the extension for your browser from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)**. [Full steps](#setup-browser-extension) |
 | **In my Linux terminal** | Download `edx-weather-linux.tar.gz` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)**, then `tar -xzf edx-weather-linux.tar.gz && cd edx-weather && ./install.sh`. [Full steps](#setup-linux-terminal-app) |
@@ -123,7 +123,7 @@ The board is a VPM package, `com.edx-x11.weatherboard`, so VCC or ALCOM installs
      https://edx-x11.github.io/E_DX-s-weather-script/vpm.json
      ```
 2. **Make a world project.** Create a new **World** project, or pick an existing one, and make sure **VRChat SDK - Worlds** is 3.10.4 or newer.
-3. **Add the package.** In the project's **Manage Project** page, find **E_DX Weather Board** and click **+**. VCC also adds or updates the Worlds SDK if needed.
+3. **Add the package.** In the project's **Manage Project** page, find **EDX Live Weather Board** and click **+**. VCC also adds or updates the Worlds SDK if needed.
 4. **Open the project in Unity.** The package copies the board's scripts into `Assets/EDX Assets/Weather Board/` and shows a "weather board is installed" message.
    - It does this because UdonSharp compiles scripts under `Assets/` with no extra setup. They keep the same file IDs as the `.unitypackage`, so the two install methods are interchangeable.
 5. Continue from **step 3** below.
@@ -453,8 +453,8 @@ Found a security problem? Please open an issue without the details, or contact E
 | Problem | Fix |
 |---|---|
 | **The board says "the weather list isn't published yet"** | Only happens on a fork, or if Pages is switched off. Set **Settings → Pages → Source: GitHub Actions** and run the **VRChat weather board data** workflow. |
-| **VCC: "E_DX Weather Board" isn't in the package list** | Add the listing first (see [Install with VCC](#install-with-vcc-recommended)). If you just turned on GitHub Pages, wait for the **VRChat weather board data** workflow to finish. |
-| **VCC: the package added, but there's no EDX Assets menu** | Wait for Unity to finish compiling. Then check the Console for the "[E_DX Weather Board] installed" line, or use **Reinstall Board Scripts**. |
+| **VCC: "EDX Live Weather Board" isn't in the package list** | Add the listing first (see [Install with VCC](#install-with-vcc-recommended)). If you just turned on GitHub Pages, wait for the **VRChat weather board data** workflow to finish. |
+| **VCC: the package added, but there's no EDX Assets menu** | Wait for Unity to finish compiling. Then check the Console for the "[EDX Assets] … installed" line, or use **Reinstall Board Scripts**. |
 | **The board says "Couldn't load weather"** | Check your internet connection, then press **Refresh**. If it keeps happening, check that the [weather list](https://edx-x11.github.io/E_DX-s-weather-script/weather.json) opens in a browser. |
 | **"Updated" time stops changing** | GitHub paused the schedule after 60 inactive days. Run the workflow by hand. |
 | **In VRChat, the board shows my time zone's city, not my town** | Turn on **Allow Untrusted URLs** (**Settings → Comfort & Safety**), then press **My location**. |

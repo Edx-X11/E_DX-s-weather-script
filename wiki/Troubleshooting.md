@@ -10,7 +10,7 @@ Find your problem by where it happens. If it isn't here, [open an issue](https:/
 
 | Problem | Fix |
 |---|---|
-| **"E_DX Weather Board" isn't in the package list** | Add the listing first: [VRChat World Setup → Way 1](VRChat-World-Setup#1-add-the-e_dx-listing-once-per-pc). Check that **E_DX Packages** is ticked under Settings → Packages. |
+| **"EDX Live Weather Board" isn't in the package list** | Add the listing first: [VRChat World Setup → Way 1](VRChat-World-Setup#1-add-the-e_dx-listing-once-per-pc). Check that **E_DX Packages** is ticked under Settings → Packages. |
 | **"Add to VCC" does nothing** | VCC (or ALCOM) must be installed and allowed to handle `vcc://` links. Add the listing by hand instead: Settings → Packages → Add Repository → `https://edx-x11.github.io/E_DX-s-weather-script/vpm.json` |
 | **Adding the listing fails / 404** | The data workflow hasn't published yet, or GitHub Pages is off (only on forks). Open the URL in a browser: it should show JSON. |
 | **"Hash mismatch" when installing** | The listing was mid-update. Wait 2 minutes and refresh VCC. |
