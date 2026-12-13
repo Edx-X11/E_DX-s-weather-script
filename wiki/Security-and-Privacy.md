@@ -25,7 +25,7 @@ EDX Live Weather has no accounts, no tracking, no analytics and no cookies. The 
 |---|---|---|---|
 | The weather list | GitHub Pages (`edx-x11.github.io`) | GitHub, as for any website | nothing about you |
 | My location | Cloudflare Worker (`*.workers.dev`) | **Cloudflare only** | nothing else about you |
-| Windows / terminal fallback | Open-Meteo (`api.open-meteo.com`) | Open-Meteo | a place's coordinates (only if the app has to ask Open-Meteo directly) |
+| Windows / terminal / extension fallback | Open-Meteo (`api.open-meteo.com`) | Open-Meteo | a place's coordinates (only if the app has to ask Open-Meteo directly) |
 
 **Nothing else.** No telemetry, no crash reports, no update checks, no fonts or images from other sites.
 
@@ -75,6 +75,7 @@ Full details and a who-sees-what table: [My Location Worker → Privacy](My-Loca
 | **VRChat board** | **Rich text off** on every text field, so tags like `<size=500>` show as plain text. **Fixed text boxes,** so long text is clipped and can't spill out. **No syncing,** and its buttons only respond to your own clicks. |
 | **Windows app** | **The page's Content-Security-Policy:** only its own script (pinned by SHA-256), and only the 3 weather hosts. The page gets **no access to your PC** (no Tauri commands, files or shell). **Navigation lock:** the window can only show the board, and new windows are blocked. **Links** open in your browser, https only. The friendly error box replaces silent crashes. |
 | **Edge-window app** | The same CSP. A 15 s timeout, a 256 KB reply limit, no redirects. Its own Edge profile with extensions off. The shortcut script checks the page's fingerprint and that Edge is signed by Microsoft. The script can be signed as EDX_X11 and run under `AllSigned`. |
+| **Browser extension** | Permissions are only **storage** and **alarms**: **no access to the websites you visit**. The same page and checks as the Windows app, and a Content-Security-Policy that allows only the 3 weather hosts. In Firefox, **My location** is an optional permission Firefox asks for first, and the extension declares it collects nothing unless you allow it. See [Browser Extension](Browser-Extension). |
 | **Linux terminal** | HTTPS only, no redirects, a timeout and a size limit. **Terminal escape codes are stripped,** so bad data can't control your terminal. |
 | **Classic checker** | Your OpenWeatherMap key stays in `api_key.txt` or an environment variable, and `.gitignore` keeps it out of git. |
 
