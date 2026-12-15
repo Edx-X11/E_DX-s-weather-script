@@ -92,7 +92,7 @@ npx wrangler deploy
 
 | | Free plan | Typical use |
 |---|---|---|
-| Worker requests | 100,000 a day | one per player who joins with untrusted URLs on |
+| Worker requests | 100,000 a day | one each time a player presses My location (with untrusted URLs on) |
 | Open-Meteo calls | 10,000 a day (non-commercial) | one per ~11 km square per 15 min |
 
 **If the Worker fails:** boards fall back to the time-zone match. Nothing breaks.

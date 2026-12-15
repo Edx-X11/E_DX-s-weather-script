@@ -13,7 +13,7 @@ To see them, select the board in your scene, then find the **EDXWeatherBoard** c
 | **Weather Url** | `https://edx-x11.github.io/E_DX-s-weather-script/weather.json` | Where the board loads the 48 places from. It's on GitHub Pages, which VRChat trusts, so every player can load it with default settings. Change it only if you [run your own copy](Running-Your-Own-Copy). |
 | **Refresh Minutes** | **15** (range 5–120) | How often each player's board reloads the data. The file only changes every 30 minutes, so lower values just waste requests. |
 | **Location Url** | `https://edx-weather.m-simpson-unix.workers.dev/` | The [My Location Worker](My-Location-Worker). **Clear it** to turn "My location" off completely: the board then always uses the [time-zone match](Places-and-Time-Zones#the-time-zone-fallback). |
-| **Start Near Me** | **on** | **On:** when a player joins, the board opens on their own area, or the place in their time zone. **Off:** it opens on the first place button (Glasgow). |
+| **Start Near Me** | **on** | **On:** when a player joins, the board opens on the place in their time zone, worked out from their own clock (nothing is sent anywhere). Their exact area is only looked up when they press **My location**. **Off:** it opens on the first place button (Glasgow). |
 | **Use Fahrenheit** | **off** | The units the board starts in. Each player can switch with the **°C/°F** button. It's their own choice and isn't synced. |
 
 **Why can't the URLs be changed while the world runs?** VRChat only lets worlds load URLs that were set before upload (the `VRCUrl` type). That's a VRChat safety rule, so a world can't build web addresses on the fly.

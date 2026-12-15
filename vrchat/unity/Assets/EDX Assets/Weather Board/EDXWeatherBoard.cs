@@ -33,7 +33,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     [Range(5f, 120f)] public float refreshMinutes = 15f;
     [Tooltip("E_DX's Cloudflare worker (see vrchat/location-worker). Clear it to use the time-zone match only.")]
     public VRCUrl locationUrl = new VRCUrl("https://edx-weather.m-simpson-unix.workers.dev/");
-    [Tooltip("On join, show the player's own area (or the place in their time zone if that isn't possible).")]
+    [Tooltip("On join, show the place in the player's time zone (worked out on their own computer: nothing is sent anywhere). Their exact area is only looked up when they press My location.")]
     public bool startNearMe = true;
     public bool useFahrenheit = false;
 
@@ -97,7 +97,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     {
         _SetStatus("Loading weather...");
         _UpdateUnitsLabel();
-        if (startNearMe) _LoadLocation();
+        // No location lookup on join: the worker sees the player's IP address, so it's only asked when they press My location.
         _Load();
         SendCustomEventDelayedSeconds(nameof(_AutoRefresh), Mathf.Max(5f, refreshMinutes) * 60f);
         SendCustomEventDelayedSeconds(nameof(_ClockTick), 30f);
@@ -171,7 +171,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
         _hasData = true;
         _notPublished = false;
 
-        // Until "My location" answers (or if it can't), show the place in the player's time zone
+        // Start on the place in the player's time zone (from their clock: no lookup)
         if (startNearMe && !_autoPicked && !_hasMyCity)
         {
             _selected = _NearestIndex();
