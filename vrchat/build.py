@@ -15,6 +15,7 @@ That changes Create-Shortcut.ps1, so sign it afterwards with "Sign App.cmd" (EDX
 """
 import base64
 import hashlib
+import io
 import os
 import re
 import subprocess
@@ -23,6 +24,7 @@ import tarfile
 import json
 import shutil
 import tempfile
+import urllib.request
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -118,6 +120,74 @@ def _deterministic_zip(src_dir, dst):
                     z.writestr(info, f.read())
 
 
+# ---- Older versions from GitHub releases --------------------------------------------------------------------------
+# The site only hosts the newest zip of each package, so the listing would otherwise lose every older version the
+# moment a new one is released, and VCC would refuse any project that still pins it ("Packages Missing").
+# Every release keeps its zip as a release file, so each older version is listed with that permanent link.
+
+def _github_json(url):
+    """One GitHub API call. Uses GITHUB_TOKEN when the workflow provides it (a higher rate limit)."""
+    request = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json",
+                                                   "User-Agent": "edx-vpm-listing"})
+    token = os.environ.get("GITHUB_TOKEN")
+    if token:
+        request.add_header("Authorization", "Bearer " + token)
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response)
+
+
+def _download(url):
+    # No token here: release downloads redirect to a storage host that refuses a second sign-in.
+    request = urllib.request.Request(url, headers={"User-Agent": "edx-vpm-listing"})
+    with urllib.request.urlopen(request, timeout=120) as response:
+        return response.read()
+
+
+def _add_released_versions(packages, repo):
+    """Adds every released version of these packages that isn't listed yet, linked to its GitHub release zip."""
+    repo = os.environ.get("GITHUB_REPOSITORY", repo)
+    names = set(packages)
+    added = 0
+    try:
+        releases, page = [], 1
+        while True:
+            batch = _github_json("https://api.github.com/repos/%s/releases?per_page=100&page=%d" % (repo, page))
+            releases += batch
+            if len(batch) < 100:
+                break
+            page += 1
+    except Exception as e:   # the newest versions are still listed; only the older ones are missing this time
+        print("  note: couldn't read %s's releases (%s); listing the newest versions only" % (repo, e))
+        return 0
+    zip_name = re.compile(r"^(?P<name>[a-z0-9_.-]+)-(?P<version>\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.zip$")
+    for release in releases:
+        if release.get("draft"):
+            continue
+        for asset in release.get("assets", []):
+            m = zip_name.match(asset.get("name", ""))
+            if not m or m.group("name") not in names:
+                continue
+            versions = packages[m.group("name")]["versions"]
+            if m.group("version") in versions:
+                continue
+            try:
+                data = _download(asset["browser_download_url"])
+                with zipfile.ZipFile(io.BytesIO(data)) as z:
+                    manifest = json.loads(z.read("package.json").decode("utf-8-sig"))
+            except Exception as e:
+                print("  note: skipped %s (%s)" % (asset["name"], e))
+                continue
+            if manifest.get("name") != m.group("name") or manifest.get("version") != m.group("version"):
+                print("  note: skipped %s (its package.json says %s %s)" % (asset["name"], manifest.get("name"),
+                                                                            manifest.get("version")))
+                continue
+            versions[m.group("version")] = dict(manifest, url=asset["browser_download_url"],
+                                                zipSHA256=hashlib.sha256(data).hexdigest())
+            added += 1
+    print("  older versions listed from GitHub releases: %d" % added)
+    return added
+
+
 def build_vpm():
     manifest = json.load(open(os.path.join(VPM_SOURCE, "package.json"), encoding="utf-8"))
     name, version = manifest["name"], manifest["version"]
@@ -135,7 +205,9 @@ def build_vpm():
         sys.exit(f"package.json 'url' should be {PAGES_BASE}/vpm/{zip_name} (update it with the version)")
     entry = dict(manifest, url=f"{PAGES_BASE}/vpm/{zip_name}",
                  zipSHA256=hashlib.sha256(open(zip_path, "rb").read()).hexdigest())
-    listing = dict(LISTING, packages={name: {"versions": {version: entry}}})
+    packages = {name: {"versions": {version: entry}}}
+    _add_released_versions(packages, "Edx-X11/E_DX-s-weather-script")
+    listing = dict(LISTING, packages=packages)
     with open(os.path.join(DIST, "vpm.json"), "w", encoding="utf-8") as f:
         json.dump(listing, f, indent=2, ensure_ascii=False)
     print(f"  VCC listing: {LISTING['url']}")
