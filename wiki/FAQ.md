@@ -55,7 +55,7 @@ Yes, from release 1.1.2. The Windows apps and the browser extension have **Rose 
 No. It asks for no website access at all, only storage (your choices) and a 30-minute timer, and it can only connect to the three weather services the board uses. See [Browser Extension](Browser-Extension).
 
 ### Is there a macOS version?
-The [browser extension](Browser-Extension) works in Chrome, Edge, Brave, Opera and Firefox on macOS, and the Linux terminal app runs on macOS as-is. There's no separate macOS window app yet. The Windows app is built with Tauri, which supports macOS, so it's possible in future.
+Yes, from release 1.2.0: see [Mac App](Mac-App). The [browser extension](Browser-Extension) works on macOS as well, and so does the Linux terminal app.
 
 ### Who made it?
 **EDX_X11** (E_DX), from Glasgow, which is why Glasgow is the first button. Find E_DX on GitHub as [Edx-X11](https://github.com/Edx-X11), at [etworks.xyz](https://etworks.xyz/), by email at matt@etworks.xyz, or on Discord as **spano._**.

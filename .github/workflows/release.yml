@@ -72,8 +72,13 @@ jobs:
         shell: pwsh
         run: ./test-app.ps1
 
+  mac:
+    uses: ./.github/workflows/mac-app.yml
+    with:
+      version: ${{ inputs.version }}
+
   release:
-    needs: windows-exe
+    needs: [windows-exe, mac]
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ inputs.version }}
@@ -100,8 +105,14 @@ jobs:
           name: EDX-Live-Weather-Windows-App
           path: dist/windows-app
 
-      - name: Add the Windows app files to SHA256SUMS
-        run: (cd dist/windows-app && sha256sum *) >> dist/SHA256SUMS
+      - name: Add the Mac app
+        uses: actions/download-artifact@v4
+        with:
+          name: EDX-Live-Weather-Mac-App
+          path: dist/mac-app
+
+      - name: Add the app files to SHA256SUMS
+        run: for d in windows-app mac-app; do (cd dist/$d && sha256sum *) >> dist/SHA256SUMS; done
 
       # Firefox only installs extensions Mozilla has signed. With an addons.mozilla.org API key in the repository's
       # secrets (AMO_API_KEY and AMO_API_SECRET), the release gets a signed .xpi that installs in one click.
@@ -142,6 +153,7 @@ jobs:
             dist/vpm/*.zip \
             dist/EDX-Weather-Windows.zip \
             dist/windows-app/* \
+            dist/mac-app/* \
             dist/edx-weather-linux.tar.gz \
             dist/edx-live-weather-*-chrome.zip \
             dist/edx-live-weather-*-firefox.zip \

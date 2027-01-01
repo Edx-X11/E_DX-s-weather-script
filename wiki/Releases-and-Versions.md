@@ -38,10 +38,11 @@ Releases are tagged **`weatherboard-<version>`**, for example `weatherboard-1.1.
 3. **Wait about 15 minutes.** The workflow:
    1. checks the version looks like `1.2.0` and that `weatherboard-1.2.0` doesn't exist yet. It **never overwrites** a release.
    2. builds the **Windows app** on Windows and runs its **unit tests and real-machine tests**. If any fail, nothing is released.
-   3. checks the Windows fingerprints and builds everything else (`build.py all`)
-   4. adds the Windows app files to `SHA256SUMS`
-   5. takes the release notes from your changelog section, and adds a downloads table
-   6. publishes **Weather Board 1.2.0** with every file attached:
+   3. builds the **Mac app** and opens it on an Apple silicon and an Intel Mac. If the weather doesn't arrive, nothing is released.
+   4. checks the Windows fingerprints and builds everything else (`build.py all`)
+   5. adds the Windows and Mac app files to `SHA256SUMS`
+   6. takes the release notes from your changelog section, and adds a downloads table
+   7. publishes **Weather Board 1.2.0** with every file attached:
 
 | File | What |
 |---|---|
@@ -51,6 +52,7 @@ Releases are tagged **`weatherboard-<version>`**, for example `weatherboard-1.1.
 | `EDX-Live-Weather_<v>_x64-setup.exe` | Windows app installer (per user) |
 | `EDX-Live-Weather_<v>_x64.msi` | Windows app MSI |
 | `EDX-Live-Weather_<v>_x64_portable.exe` | Windows app, no install |
+| `EDX-Live-Weather_<v>_mac.dmg` | Mac app |
 | `EDX-Weather-Windows.zip` | Edge-window app |
 | `edx-weather-linux.tar.gz` | Linux terminal app |
 | `SHA256SUMS` | checksums for all of the above |

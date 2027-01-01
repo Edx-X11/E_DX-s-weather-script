@@ -1,12 +1,13 @@
 // Part of EDX Live Weather, (c) EDX_X11. Open source under the GNU GPL v3.0: see LICENSE.
 //
-// The Windows app: a small native window (WebView2, built into Windows 10 and 11)
+// The Windows and Mac app: a small native window (WebView2, built into Windows 10 and 11,
+// or WebKit, built into macOS)
 // that shows the same board page as the Edge version in ../desktop-app/index.html.
 // The page keeps its own Content-Security-Policy, so it can still only talk to the
 // three weather hosts. This file only adds the window and two safety rules:
 //   - the window can't be navigated away from the board, and
 //   - links (the Open-Meteo credit) open in your normal browser, https only.
-// If anything it needs is missing (usually the WebView2 Runtime), it shows a
+// If anything it needs is missing (usually the WebView2 Runtime on Windows), it shows a
 // friendly error box instead of vanishing.
 
 // No console window behind the app in release builds.
@@ -19,6 +20,15 @@ use tauri_plugin_opener::OpenerExt;
 const ERROR_TITLE: &str = "EDX Live Weather: something went missing";
 const ISSUES_URL: &str = "https://github.com/Edx-X11/E_DX-s-weather-script/issues";
 
+/// What usually puts it right, which depends on the system.
+#[cfg(not(target_os = "macos"))]
+const FIX: &str = "\u{2022} Usually it's the Microsoft Edge WebView2 Runtime. Install it from \
+         Microsoft (search for \"WebView2 Runtime\"), then open the app again.\n\
+         \u{2022} Or reinstall EDX Live Weather with the setup .exe or .msi.";
+#[cfg(target_os = "macos")]
+const FIX: &str = "\u{2022} Check for macOS updates, then open the app again.\n\
+         \u{2022} Or download EDX Live Weather again and replace this copy.";
+
 /// The error box shown when the app can't start or crashes.
 fn error_text(detail: &str) -> String {
     format!(
@@ -26,9 +36,7 @@ fn error_text(detail: &str) -> String {
          EDX Live Weather couldn't start because something it needs is missing \
          or broken:\n\n    {detail}\n\n\
          How to fix it:\n\
-         \u{2022} Usually it's the Microsoft Edge WebView2 Runtime. Install it from \
-         Microsoft (search for \"WebView2 Runtime\"), then open the app again.\n\
-         \u{2022} Or reinstall EDX Live Weather with the setup .exe or .msi.\n\n\
+         {FIX}\n\n\
          Still broken? Tell E_DX at {ISSUES_URL}"
     )
 }
@@ -54,7 +62,20 @@ fn show_error(detail: &str) {
     }
 }
 
-#[cfg(not(windows))]
+/// The same box on a Mac. The words go in as arguments, so nothing in them can be taken for a command.
+#[cfg(target_os = "macos")]
+fn show_error(detail: &str) {
+    let _ = std::process::Command::new("/usr/bin/osascript")
+        .args([
+            "-e", "on run a",
+            "-e", "display dialog (item 1 of a) with title (item 2 of a) buttons {\"OK\"} default button 1 with icon stop",
+            "-e", "end run",
+            "--", &error_text(detail), ERROR_TITLE,
+        ])
+        .status();
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 fn show_error(detail: &str) {
     eprintln!("{ERROR_TITLE}\n\n{}", error_text(detail));
 }
@@ -87,10 +108,11 @@ fn main() {
         show_error(&detail);
     }));
 
-    // Check for WebView2 before Tauri starts, so a missing or broken runtime gets
+    // Check for the web view before Tauri starts, so a missing or broken one gets
     // the friendly box rather than a bare "Error" window.
     if let Err(e) = tauri::webview_version() {
-        show_error(&format!("the Microsoft Edge WebView2 Runtime ({e})"));
+        let what = if cfg!(target_os = "macos") { "the system's web view" } else { "the Microsoft Edge WebView2 Runtime" };
+        show_error(&format!("{what} ({e})"));
         std::process::exit(1);
     }
 

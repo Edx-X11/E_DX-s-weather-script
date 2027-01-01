@@ -1,13 +1,13 @@
-# Builds E_DX Weather for Unity, VCC, Windows (Edge app, .exe and .msi), Linux and browsers, and attaches the files to the run
+# Builds E_DX Weather for Unity, VCC, Windows (Edge app, .exe and .msi), macOS, Linux and browsers, and attaches the files to the run
 # (Actions -> Build weather apps -> a run -> Artifacts).
 name: Build weather apps
 
 on:
   push:
     branches: [main]
-    paths: ["vrchat/**", ".github/workflows/build-apps.yml"]
+    paths: ["vrchat/**", ".github/workflows/build-apps.yml", ".github/workflows/mac-app.yml"]
   pull_request:
-    paths: ["vrchat/**", ".github/workflows/build-apps.yml"]
+    paths: ["vrchat/**", ".github/workflows/build-apps.yml", ".github/workflows/mac-app.yml"]
   workflow_dispatch:
 
 permissions:
@@ -137,3 +137,7 @@ jobs:
             vrchat/windows-app/src-tauri/Cargo.lock
             vrchat/windows-app/package-lock.json
           if-no-files-found: ignore
+
+  # The Mac app, built and tried on both kinds of Mac.
+  mac:
+    uses: ./.github/workflows/mac-app.yml

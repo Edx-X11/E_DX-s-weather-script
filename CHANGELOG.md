@@ -2,6 +2,12 @@
 
 Everything notable in EDX Live Weather (formerly E_DX's Weather Script). Open source under the [GNU GPL v3.0](LICENSE), by EDX_X11.
 
+## Weather Board 1.2.0
+
+- **New: a Mac app.** The same board in its own window on macOS 11 and newer, in one `.dmg` for Apple silicon and Intel. It follows your Mac's light or dark setting and opens links in your own browser. GitHub opens every build on both kinds of Mac and checks that the weather arrives.
+
+**Unchanged:** the VRChat board, the VCC package, the browser extension, and the Windows and Linux apps.
+
 ## Weather Board 1.1.2
 
 - **Light mode, Rose Dawn:** the Windows app, the Edge app and the browser extension follow your computer's light or dark setting, with a sun/moon button next to °C to switch. Your choice is remembered; picking the same as your computer goes back to following it. The extension's settings page and the website follow it too.

@@ -33,6 +33,7 @@ def main():
 | `EDX-Live-Weather_*_x64-setup.exe` | **Windows 10/11 app, easiest:** installs for just you, no admin needed |
 | `EDX-Live-Weather_*_x64.msi` | Windows 10/11 app as an MSI, for installing on every account or deploying |
 | `EDX-Live-Weather_*_x64_portable.exe` | Windows 10/11 app with no install: run it from anywhere |
+| `EDX-Live-Weather_*_mac.dmg` | macOS 11 or newer app, for Apple silicon and Intel |
 | `EDX-Weather-Windows.zip` | Windows 10/11 Edge-window version, signable as EDX_X11 (the original) |
 | `edx-weather-linux.tar.gz` | Linux terminal app |
 | `edx-live-weather-*-chrome.zip` | browser extension for Chrome, Edge, Brave and Opera (unzip, then **Load unpacked**) |

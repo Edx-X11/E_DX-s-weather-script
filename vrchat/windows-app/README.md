@@ -1,4 +1,6 @@
-# EDX Live Weather for Windows (.exe and .msi)
+# EDX Live Weather for Windows (.exe and .msi) and macOS
+
+> The Mac app is built from this folder too, with `npm run build:mac`. See the wiki's [Mac App](https://github.com/Edx-X11/E_DX-s-weather-script/wiki/Mac-App) page. The rest of this page is about Windows.
 
 The same live weather board as the VRChat world board, as a real installable Windows app.
 
