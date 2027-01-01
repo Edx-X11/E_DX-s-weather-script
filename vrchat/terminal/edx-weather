@@ -11,6 +11,7 @@ Run with --once to print it a single time (for scripts and shell start-up).
 """
 import argparse
 import datetime as dt
+import http.client
 import json
 import os
 import re
@@ -40,6 +41,8 @@ DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 REFRESH_SECONDS = 15 * 60
 TIMEOUT = 15
 MAX_BYTES = 256 * 1024
+# What can go wrong with a download: no connection, one that drops halfway, or an answer that makes no sense
+FAILED = (OSError, http.client.HTTPException, ValueError, AttributeError, TypeError, LookupError)
 SETTINGS = os.path.join(os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config"), "edx-weather", "settings.json")
 
 # The board's colours (EDXWeatherBoard.cs / the desktop app)
@@ -74,6 +77,10 @@ def num(value):
     return value if value == value and abs(value) < 10000 else None   # rejects NaN, inf, absurd values
 
 
+def icon(c):
+    return c["icon"] if isinstance(c.get("icon"), str) and c["icon"] in ICONS else "cloud"
+
+
 def clean_city(c):
     if not isinstance(c, dict):
         return None
@@ -83,12 +90,12 @@ def clean_city(c):
     for f in fc[:3]:
         if isinstance(f, dict):
             days.append({"day": clean(f.get("day"), 3), "desc": clean(f.get("desc")),
-                         "icon": f.get("icon") if f.get("icon") in ICONS else "cloud",
+                         "icon": icon(f),
                          "high_c": num(f.get("high_c")), "low_c": num(f.get("low_c"))})
     return {"name": clean(c.get("name")) or "Unknown", "country": clean(c.get("country"), 3),
             "temp_c": num(c.get("temp_c")), "feels_c": num(c.get("feels_c")), "humidity": num(c.get("humidity")),
             "wind_kph": num(c.get("wind_kph")), "desc": clean(c.get("desc")),
-            "icon": c.get("icon") if c.get("icon") in ICONS else "cloud", "is_day": c.get("is_day") is not False,
+            "icon": icon(c), "is_day": c.get("is_day") is not False,
             "utc_offset_min": off if isinstance(off, int) and not isinstance(off, bool) and abs(off) <= 900 else None,
             "high_c": num(c.get("high_c")), "low_c": num(c.get("low_c")), "forecast": days}
 
@@ -149,7 +156,7 @@ class Weather:
             if not places:
                 raise ValueError("no places")
             self.cities, self.updated, self.source = places, clean(data.get("updated")), clean(data.get("source"))
-        except (OSError, ValueError, AttributeError):
+        except FAILED:
             # weather.json isn't published yet: ask Open-Meteo for the 6 places in one call
             q = urllib.parse.urlencode({
                 "latitude": ",".join(str(c[2]) for c in FALLBACK), "longitude": ",".join(str(c[3]) for c in FALLBACK),
@@ -168,7 +175,7 @@ class Weather:
             if not place:
                 raise ValueError("no place")
             self.my, self.my_failed = place, False
-        except (OSError, ValueError, AttributeError, IndexError):
+        except FAILED:
             self.my_failed = True
 
     def refresh(self):
@@ -176,7 +183,7 @@ class Weather:
         try:
             self.load_cities()
             self.cities_failed = False
-        except (OSError, ValueError, AttributeError):
+        except FAILED:
             self.cities_failed = True
 
     def nearest(self):
@@ -442,10 +449,17 @@ def run_interactive(args, paint):
             ready, _, _ = select.select([sys.stdin], [], [], 1.0)
             now = time.monotonic()
             if ready:
-                key = os.read(fd, 32).decode("utf-8", "ignore")[:1].lower()
+                typed = os.read(fd, 32)
+                if not typed:
+                    break   # the terminal has gone
+                # Arrows, Home, F5 and so on send Esc and then more, so only Esc alone means quit
+                key = typed.decode("utf-8", "ignore")
+                key = "" if len(key) > 1 and key[0] == "\x1b" else key[:1].lower()
                 if key in ("q", "\x1b", "\x03", "\x04"):
                     break
-                if key in "123456" and key:
+                if not key:
+                    continue
+                if key in "123456":
                     idx = int(key) - 1
                     if idx < len(w.cities):
                         sel, status = idx, ""
@@ -484,10 +498,15 @@ def main():
 
     interactive = sys.stdin.isatty() and sys.stdout.isatty() and not args.once
     paint = Paint(sys.stdout.isatty() and not args.no_color and "NO_COLOR" not in os.environ)
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")   # a terminal that isn't UTF-8 gets ? for what it can't show
     try:
         return run_interactive(args, paint) if interactive else run_once(args, paint)
     except KeyboardInterrupt:
         return 130
+    except BrokenPipeError:   # edx-weather | head
+        os.dup2(os.open(os.devnull, os.O_WRONLY), 1)
+        return 0
 
 
 if __name__ == "__main__":

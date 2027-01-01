@@ -107,11 +107,11 @@ export default {
     };
     const times = daily.time || [];
     for (let i = 1; i < Math.min(times.length, 4); i++) {
-      const [d, ic] = WMO[daily.weather_code[i]] || ["Unknown", "cloud"];
+      const [d, ic] = WMO[(daily.weather_code || [])[i]] || ["Unknown", "cloud"];
       city.forecast.push({
         day: DAYS[new Date(times[i] + "T12:00:00Z").getUTCDay()],
         desc: d, icon: ic,
-        high_c: r1(daily.temperature_2m_max[i]), low_c: r1(daily.temperature_2m_min[i]),
+        high_c: r1((daily.temperature_2m_max || [])[i]), low_c: r1((daily.temperature_2m_min || [])[i]),
       });
     }
 

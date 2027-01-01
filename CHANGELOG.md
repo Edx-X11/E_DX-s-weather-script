@@ -2,6 +2,18 @@
 
 Everything notable in EDX Live Weather (formerly E_DX's Weather Script). Open source under the [GNU GPL v3.0](LICENSE), by EDX_X11.
 
+## Weather Board 1.2.1
+
+Bug fixes:
+
+- **Places stay on their own buttons.** When one place couldn't be fetched it was left out of the list, so every button after it showed the wrong place for half an hour. It now keeps its last weather for up to 6 hours, then shows `--`.
+- **Terminal app:** arrow keys and other special keys no longer quit it, a connection that drops halfway or an answer that makes no sense no longer crashes it, and it works in terminals that aren't UTF-8.
+- **Browser extension:** picking places quickly can't leave the wrong temperature on the toolbar button, and in New Zealand it shows Auckland like the popup does, not Pago Pago.
+- **Website:** a missing temperature shows as `--`, not 0°.
+- **Classic Weather Checker:** places in any alphabet can be saved on Windows.
+
+**Unchanged:** the VRChat board, the VCC package, and the Windows and Mac apps.
+
 ## Weather Board 1.2.0
 
 - **New: a Mac app.** The same board in its own window on macOS 11 and newer, in one `.dmg` for Apple silicon and Intel. It follows your Mac's light or dark setting and opens links in your own browser. GitHub opens every build on both kinds of Mac and checks that the weather arrives.
