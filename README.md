@@ -1,10 +1,10 @@
-# EDX Live Weather: Multi-Platform (VRChat, Windows and Linux)
+# EDX Live Weather: Multi-Platform (VRChat, Windows, macOS and Linux)
 
-**Live weather for VRChat worlds, your Windows desktop, your Linux terminal and your browser's toolbar**, plus the original Python weather checker.
+**Live weather for VRChat worlds, your Windows or Mac desktop, your Linux terminal and your browser's toolbar**, plus the original Python weather checker.
 
 [![Latest release](https://img.shields.io/github/v/release/Edx-X11/E_DX-s-weather-script?filter=weatherboard-*&label=release&color=c46b78)](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)
 [![Open source: GPL-3.0](https://img.shields.io/badge/open%20source-GPL--3.0-c46b78)](LICENSE)
-![Platforms: VRChat, Windows, Linux](https://img.shields.io/badge/platforms-VRChat%20%7C%20Windows%20%7C%20Linux-6694d9)
+![Platforms: VRChat, Windows, macOS, Linux](https://img.shields.io/badge/platforms-VRChat%20%7C%20Windows%20%7C%20macOS%20%7C%20Linux-6694d9)
 ![Unity 2022.3.22f1](https://img.shields.io/badge/Unity-2022.3.22f1-9e8c99)
 ![VRChat Worlds SDK 3.10.4+](https://img.shields.io/badge/VRChat%20Worlds%20SDK-3.10.4%2B-e7a3ad)
 [![Add to VCC](https://img.shields.io/badge/VCC-Add%20to%20VCC-c46b78)](https://edx-x11.github.io/E_DX-s-weather-script/)
@@ -20,6 +20,7 @@ This project is **free and open source** under the [GNU General Public License v
 |---|---|
 | **In my VRChat world** | Click **[Add to VCC](https://edx-x11.github.io/E_DX-s-weather-script/)**, add **EDX Live Weather Board** to your world project, then drag `EDX Weather Board.prefab` into your scene. [Full steps](#setup-vrchat-world-unity) |
 | **On my Windows desktop** | Download `EDX-Live-Weather_<version>_x64-setup.exe` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)** and run it. No admin needed. [Full steps](#setup-windows-desktop-app) |
+| **On my Mac** | Download `EDX-Live-Weather_<version>_mac.dmg` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)** (1.2.0 or newer), open it and drag the app to Applications. [Full steps](#setup-mac-app) |
 | **In my browser** | Download the extension for your browser from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)**. [Full steps](#setup-browser-extension) |
 | **In my Linux terminal** | Download `edx-weather-linux.tar.gz` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)**, then `tar -xzf edx-weather-linux.tar.gz && cd edx-weather && ./install.sh`. [Full steps](#setup-linux-terminal-app) |
 
@@ -35,6 +36,7 @@ Like it? A ⭐ on the repo helps other people find it.
 - [How it works](#how-it-works)
 - [Setup: VRChat world (Unity)](#setup-vrchat-world-unity)
 - [Setup: Windows desktop app](#setup-windows-desktop-app)
+- [Setup: Mac app](#setup-mac-app)
 - [Setup: Linux terminal app](#setup-linux-terminal-app)
 - [Setup: browser extension](#setup-browser-extension)
 - [Setup: classic Python weather checker](#setup-classic-python-weather-checker)
@@ -56,6 +58,7 @@ What's new: see [CHANGELOG.md](CHANGELOG.md).
 |---|---|---|---|
 | **VRChat weather board** | VRChat worlds (Unity) | A live weather board for your world, with a one-click Unity setup tool | **VCC package** `com.edx-x11.weatherboard`, or `EDX-WeatherBoard.unitypackage` |
 | **Windows app** | Windows 10 / 11 | The same board as a real installable app (`.exe` / `.msi`) | `EDX-Live-Weather_<version>_x64-setup.exe`, `.msi` or portable `.exe` |
+| **Mac app** | macOS 11 or newer, Apple silicon and Intel | The same board in its own window | `EDX-Live-Weather_<version>_mac.dmg` |
 | **Edge-window app** | Windows 10 / 11 | The original: the board in an Edge app window, signable as EDX_X11 | `EDX-Weather-Windows.zip` |
 | **Terminal app** | Linux (any distro), also macOS | The same board drawn in your terminal | `edx-weather-linux.tar.gz` |
 | **Browser extension** | Chrome, Edge, Brave, Opera, Firefox | The same board in a toolbar popup, with the temperature on the button | `edx-live-weather-<version>-chrome.zip`, `-firefox.xpi` or `-firefox.zip` |
@@ -232,6 +235,20 @@ To uninstall: **Settings → Apps → EDX Live Weather → Uninstall**. Full gui
 > The EDX_X11 certificate is self-made, so it's trusted on your PC only. If you share the app, other people's Windows shows "unknown publisher" unless they import `EDX_X11.cer`. Removing that warning for everyone needs a paid certificate from a certificate authority.
 
 More detail: [`vrchat/desktop-app/README.md`](vrchat/desktop-app/README.md).
+
+---
+
+## Setup: Mac app
+
+For **macOS 11 or newer**, on Apple silicon and Intel. It comes with release 1.2.0 and newer.
+
+1. Download `EDX-Live-Weather_<version>_mac.dmg` from the **[latest release](https://github.com/Edx-X11/E_DX-s-weather-script/releases/latest)** and open it.
+2. Drag **EDX Live Weather** onto **Applications**.
+3. Open it. The first time, macOS says it can't check the app, because it isn't signed with a paid Apple certificate. Press **Done**, then open **System Settings → Privacy & Security**, scroll down and press **Open Anyway**. You only do this once. You can check the file against `SHA256SUMS` first.
+
+It follows your Mac's light or dark setting, and the sun/moon button switches it. Your place, units and theme are remembered. To uninstall, drag the app to the Bin.
+
+It's built from the same code as the Windows app: see [`vrchat/windows-app`](vrchat/windows-app/README.md).
 
 ---
 

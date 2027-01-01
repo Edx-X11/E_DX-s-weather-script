@@ -7,6 +7,7 @@
 - [For VRChat Players](For-VRChat-Players)
 - [Windows App](Windows-App)
 - [Windows Edge-Window App](Windows-Edge-Window-App)
+- [Mac App](Mac-App)
 - [Linux Terminal App](Linux-Terminal-App)
 - [Browser Extension](Browser-Extension)
 - [Classic Weather Checker](Classic-Weather-Checker)

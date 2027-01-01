@@ -31,6 +31,7 @@ The same weather board, everywhere you'd want it:
 |---|---|---|
 | **VRChat weather board** | VRChat worlds (PC and, untested, Quest) | [VCC listing](https://edx-x11.github.io/E_DX-s-weather-script/), `.unitypackage` or folder zip |
 | **Windows app** | Windows 10 / 11 | setup `.exe`, `.msi` or portable `.exe` (from release 1.0.1) |
+| **Mac app** | macOS 11 or newer | `.dmg` (from release 1.2.0) |
 | **Windows Edge-window app** | Windows 10 / 11 | `EDX-Weather-Windows.zip` |
 | **Linux terminal app** | any Linux, also macOS | `edx-weather-linux.tar.gz` |
 | **Browser extension** | Chrome, Edge, Brave, Opera, Firefox 140+ | `edx-live-weather-<version>-chrome.zip`, or `-firefox.xpi` (from release 1.1.0) |
