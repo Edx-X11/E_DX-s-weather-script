@@ -1,5 +1,9 @@
 # EDX Live Weather Board (VCC package): changes
 
+## 1.0.3
+- The board no longer stays on "Refreshing..." after a refresh when My location hadn't worked earlier.
+- A place whose time zone isn't known shows no clock, rather than UTC as its local time.
+
 ## 1.0.2
 - Privacy: the board no longer looks up a player's location when they join. Their area is only looked up (through the location worker, which sees their IP address) when they press **My location**. On join it shows the place in their time zone, worked out from their own clock with nothing sent.
 

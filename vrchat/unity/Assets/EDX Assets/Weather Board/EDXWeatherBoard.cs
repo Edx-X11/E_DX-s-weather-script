@@ -76,6 +76,8 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     private const float ManualRefreshCooldown = 10f;   // VRChat allows one string load per 5 s
     private const float RetryDelay = 60f;
 
+    private const string LocationHelp = "For your exact area, turn on Allow Untrusted URLs (Settings > Comfort & Safety), then press My location.";
+
     private const int MyLocation = -1;   // _selected value for the player's own area
 
     private DataList _cities;
@@ -92,6 +94,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     private bool _notPublished;
     private float _lastLoadTime = -1000f;
     private int _selectedOffsetMin;
+    private bool _hasOffset;
 
     private void Start()
     {
@@ -184,7 +187,10 @@ public class EDXWeatherBoard : UdonSharpBehaviour
             DataDictionary d = root.DataDictionary;
             updatedText.text = "Updated " + _Str(d, "updated") + "  ·  " + _Str(d, "source");
         }
-        if (!_locationFailed) _SetStatus("");
+        // Clears "Refreshing..." and old errors. Two messages are still true after a refresh, so they stay.
+        if (_locationPending && !_hasMyCity) _SetStatus("Finding your location...");
+        else if (_locationFailed && !_hasMyCity && !_userPicked) _SetStatus(LocationHelp);
+        else _SetStatus("");
         _UpdateCityButtons();
         _ShowSelected();
     }
@@ -233,7 +239,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
         _locationFailed = true;
         if (_hasMyCity) return;   // keep the last good answer quietly
         // Almost always this means "Allow Untrusted URLs" is off for this player
-        _SetStatus("For your exact area, turn on Allow Untrusted URLs (Settings > Comfort & Safety), then press My location.");
+        _SetStatus(LocationHelp);
         if (_selected == MyLocation) _selected = _hasData ? _NearestIndex() : 0;
         if (_hasData) _ShowSelected();
     }
@@ -398,7 +404,8 @@ public class EDXWeatherBoard : UdonSharpBehaviour
         if (accentBar != null) accentBar.color = _IconColor(_Str(c, "icon"), isDay);
 
         double off = _Num(c, "utc_offset_min");
-        _selectedOffsetMin = off != off ? 0 : (int)off;
+        _hasOffset = off == off;   // NaN: no offset in the file
+        _selectedOffsetMin = _hasOffset ? (int)off : 0;
         _UpdateClock();
 
         DataToken forecastToken;
@@ -441,7 +448,7 @@ public class EDXWeatherBoard : UdonSharpBehaviour
     private void _UpdateClock()
     {
         if (clockText == null || !(_hasData || _hasMyCity)) return;
-        clockText.text = "Local time " + DateTime.UtcNow.AddMinutes(_selectedOffsetMin).ToString("HH:mm");
+        clockText.text = !_hasOffset ? "" : "Local time " + DateTime.UtcNow.AddMinutes(_selectedOffsetMin).ToString("HH:mm");
     }
 
     private void _UpdateUnitsLabel()
