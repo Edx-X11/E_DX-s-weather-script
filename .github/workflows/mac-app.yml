@@ -1,0 +1,91 @@
+# Builds the Mac app (one disk image for Apple silicon and Intel) and tries it on a real Mac. The build and release
+# workflows both use this, so a release is always the thing that was tested.
+name: Mac app
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        description: "Version to put in the app (leave empty for the one in tauri.conf.json)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: vrchat/windows-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "vrchat/windows-app/src-tauri -> target"
+      - name: Use the release's version for the app
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Version must look like 1.0.0"; exit 1; }
+          perl -0pi -e 's/"version":\s*"[^"]*"/"version": "$ENV{VERSION}"/' src-tauri/tauri.conf.json package.json
+          perl -0pi -e 's/^version\s*=\s*"[^"]*"/version = "$ENV{VERSION}"/m' src-tauri/Cargo.toml
+      - name: Install the Tauri CLI
+        run: npm install --no-audit --no-fund
+      - name: Unit tests (navigation rules and the error box)
+        run: node copy-page.mjs && cd src-tauri && cargo test
+      - name: Build the app
+        run: npm run build:mac
+      - name: Make the disk image
+        run: |
+          v=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          mkdir -p out dmg
+          ditto "src-tauri/target/universal-apple-darwin/release/bundle/macos/EDX Live Weather.app" "dmg/EDX Live Weather.app"
+          ln -s /Applications dmg/Applications
+          for try in 1 2 3; do
+            hdiutil create -volname "EDX Live Weather" -srcfolder dmg -ov -format UDZO "out/EDX-Live-Weather_${v}_mac.dmg" && break
+            [ "$try" -lt 3 ] || exit 1
+            sleep 5
+          done
+          ls -l out
+      - name: Try it for real
+        run: ./test-app-mac.sh out/*.dmg
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EDX-Live-Weather-Mac-App
+          path: vrchat/windows-app/out/
+          if-no-files-found: error
+      - name: Keep the test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Mac-App-Test-Screenshots
+          path: vrchat/windows-app/test-screenshots/
+          if-no-files-found: ignore
+      - name: A small copy of the picture in the log
+        if: always()
+        run: |
+          [ -f test-screenshots/mac.png ] || exit 0
+          sips -s format jpeg -s formatOptions 45 -Z 900 test-screenshots/mac.png --out /tmp/s.jpg >/dev/null
+          echo "PICTURE $(base64 -i /tmp/s.jpg | tr -d '\n')"
+
+  intel:
+    needs: build
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: EDX-Live-Weather-Mac-App
+          path: vrchat/windows-app/out
+      - name: The same disk image on an Intel Mac
+        working-directory: vrchat/windows-app
+        run: ./test-app-mac.sh out/*.dmg

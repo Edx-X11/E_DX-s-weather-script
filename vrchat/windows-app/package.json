@@ -3,10 +3,11 @@
   "version": "1.0.1",
   "private": true,
   "license": "GPL-3.0-only",
-  "description": "Builds the EDX Live Weather Windows app (.exe and .msi) with Tauri",
+  "description": "Builds the EDX Live Weather apps for Windows (.exe and .msi) and macOS with Tauri",
   "scripts": {
     "page": "node copy-page.mjs",
     "build": "node copy-page.mjs && tauri build",
+    "build:mac": "node copy-page.mjs && tauri build --target universal-apple-darwin --bundles app",
     "dev": "node copy-page.mjs && tauri dev"
   },
   "devDependencies": {
