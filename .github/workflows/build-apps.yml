@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Check the Windows security fingerprints are up to date
         run: python3 vrchat/build.py check
+      - name: Test the weather file's maker and the terminal app
+        run: python3 vrchat/test_weather.py
       - name: Build Unity, Windows and Linux
         run: python3 vrchat/build.py all
       - uses: actions/upload-artifact@v4

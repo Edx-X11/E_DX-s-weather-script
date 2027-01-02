@@ -15,7 +15,7 @@ def get_api_key():
     (handy when it's started from the app menu, where shell variables aren't set)."""
     key = os.environ.get("OPENWEATHERMAP_API_KEY", "").strip()
     if not key and os.path.exists(API_KEY_FILE):
-        with open(API_KEY_FILE) as f:
+        with open(API_KEY_FILE, encoding="utf-8-sig") as f:
             key = f.read().strip()
     return key
 
@@ -27,7 +27,7 @@ class WeatherCheckerApp(QMainWindow):
 
         self.locations = []
         if os.path.exists(LOCATIONS_FILE):
-            with open(LOCATIONS_FILE) as file:
+            with open(LOCATIONS_FILE, encoding="utf-8", errors="replace") as file:
                 self.locations = [line.strip() for line in file if line.strip()]
 
         self.setWindowTitle("Weather Checker")
@@ -67,7 +67,7 @@ class WeatherCheckerApp(QMainWindow):
             return
         if new_location not in self.locations:
             self.locations.append(new_location)
-            with open(LOCATIONS_FILE, "a") as file:
+            with open(LOCATIONS_FILE, "a", encoding="utf-8") as file:
                 file.write(new_location + "\n")
             self.location_list.addItem(QListWidgetItem(new_location))
         self.location_input.clear()

@@ -46,16 +46,19 @@ async function locationAllowed() {
 
 function nearest(cities) {
   const mine = -new Date().getTimezoneOffset();
-  let best = 0, bestDiff = Infinity;
+  let best = 0, bestDiff = Infinity, bestRaw = Infinity;
   cities.forEach((c, i) => {
     if (typeof c.utc_offset_min !== "number") return;
-    let diff = Math.abs(c.utc_offset_min - mine) % 1440; if (diff > 720) diff = 1440 - diff;
-    if (diff < bestDiff) { best = i; bestDiff = diff; }
+    const raw = Math.abs(c.utc_offset_min - mine); let diff = raw % 1440; if (diff > 720) diff = 1440 - diff;
+    // the board's rule: on a tie, the same day wins (Auckland for New Zealand, not Pago Pago)
+    if (diff < bestDiff || (diff === bestDiff && raw < bestRaw)) { best = i; bestDiff = diff; bestRaw = raw; }
   });
   return best;
 }
 
+let newest = 0;
 async function update() {
+  const turn = ++newest;   // a slow answer for the last place mustn't replace the one picked since
   const { sel = "me", fahrenheit = false, badge = true } = await api.storage.local.get(["sel", "fahrenheit", "badge"]);
   if (!badge) {
     await api.action.setBadgeText({ text: "" });
@@ -73,6 +76,7 @@ async function update() {
       if (cities.length) c = cities[Number.isInteger(sel) && sel >= 0 && sel < Math.min(6, cities.length) ? sel : nearest(cities)];
     } catch {}
   }
+  if (turn !== newest) return;
   if (!c || typeof c.temp_c !== "number") {
     await api.action.setBadgeText({ text: "" });
     await api.action.setTitle({ title: "EDX Live Weather: can't reach the weather services right now" });

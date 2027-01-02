@@ -110,6 +110,7 @@
     <a href="https://edx-x11.github.io/E_DX-Rose/">E_DX Rose</a>.</nav>
 </footer>
 <script>
+const deg = v => typeof v === "number" ? Math.round(v) + "°" : "--";
 fetch("weather.json", { cache: "no-store" }).then(r => r.json()).then(d => {
   document.getElementById("u").textContent = "Updated " + d.updated + ". " + d.source + ".";
   const g = document.getElementById("g");
@@ -118,8 +119,8 @@ fetch("weather.json", { cache: "no-store" }).then(r => r.json()).then(d => {
     el.className = "card";
     const add = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; e.textContent = text; el.appendChild(e); };
     add("b", "", c.name + (c.country ? ", " + c.country : ""));
-    add("div", "t", Math.round(c.temp_c) + "°C");
-    add("div", "s", c.desc + " · H " + Math.round(c.high_c) + "° L " + Math.round(c.low_c) + "°");
+    add("div", "t", deg(c.temp_c) + (typeof c.temp_c === "number" ? "C" : ""));
+    add("div", "s", c.desc + " · H " + deg(c.high_c) + " L " + deg(c.low_c));
     g.appendChild(el);
   }
 }).catch(() => { document.getElementById("u").textContent = "weather.json isn't available yet."; });

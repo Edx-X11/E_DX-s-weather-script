@@ -42,6 +42,7 @@ jobs:
       - name: Fetch weather
         env:
           OPENWEATHERMAP_API_KEY: ${{ secrets.OPENWEATHERMAP_API_KEY }}
+          PREVIOUS_WEATHER_JSON: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/weather.json
         run: |
           mkdir -p _site
           python3 vrchat/generate_weather_json.py vrchat/cities.txt _site/weather.json

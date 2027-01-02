@@ -12,17 +12,18 @@ current conditions come from OpenWeatherMap instead, like weather_checker.py.
 Usage: python3 generate_weather_json.py [cities.txt] [output.json]
 Only the standard library is used.
 """
+import http.client
 import json
 import os
 import sys
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 
 MAX_CITIES = 48     # the first 6 get buttons; all are used for "Near me"
 FORECAST_DAYS = 3
+KEEP_HOURS = 6       # how long a place keeps its last weather when it can't be fetched
 USER_AGENT = "EDX-weather-board/1.0 (+https://github.com/Edx-X11/E_DX-s-weather-script)"
 
 # WMO code -> (description, icon group). Icon groups drive the board's colours.
@@ -62,7 +63,7 @@ def get_json(url, params):
         try:
             with urllib.request.urlopen(req, timeout=20) as r:
                 return json.load(r)
-        except (urllib.error.URLError, TimeoutError, ValueError) as e:
+        except (OSError, http.client.HTTPException, ValueError) as e:   # OSError covers URLError, timeouts and resets
             last = e
             time.sleep(2 * (attempt + 1))
     raise RuntimeError(f"{url}: {last}")
@@ -165,22 +166,54 @@ def build_city(place, owm_key):
     return city
 
 
+def last_published():
+    """The weather.json that's online now (PREVIOUS_WEATHER_JSON is its address), or nothing."""
+    url = os.environ.get("PREVIOUS_WEATHER_JSON", "").strip()
+    if not url:
+        return {}
+    try:
+        data = get_json(url, {"t": int(time.time())})
+        return {c["place"]: dict({"fetched_unix": data["updated_unix"]}, **c) for c in data["cities"] if c.get("place")}
+    except (RuntimeError, KeyError, TypeError, AttributeError) as e:
+        print(f"Note: couldn't read the weather that's online now: {e}")
+        return {}
+
+
+def keep(old, now):
+    """A place that couldn't be fetched stays where it was in the list. The boards find places by their position, so
+    leaving one out would put every button after it on the wrong place. Old weather is blanked rather than shown."""
+    city = dict(old)
+    if now - city["fetched_unix"] > KEEP_HOURS * 3600:
+        for k in ("temp_c", "feels_c", "humidity", "wind_kph", "high_c", "low_c"):
+            city[k] = None
+        city.update({"desc": "No weather right now", "icon": "cloud", "forecast": []})
+    return city
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     cities_file = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "cities.txt")
     out_file = sys.argv[2] if len(sys.argv) > 2 else "weather.json"
     owm_key = os.environ.get("OPENWEATHERMAP_API_KEY", "").strip()
 
-    cities, failed = [], []
+    cities, failed, got = [], [], 0
+    online, started = None, int(time.time())
     for place in read_cities(cities_file):
         print(f"Fetching {place}")
         try:
-            cities.append(build_city(place, owm_key))
+            cities.append(dict(build_city(place, owm_key), place=place, fetched_unix=started))
+            got += 1
         except (RuntimeError, KeyError, ValueError, TypeError) as e:
-            print(f"  skipped: {e}")
             failed.append(place)
+            if online is None:
+                online = last_published()
+            if place in online:
+                print(f"  keeping the last weather for it: {e}")
+                cities.append(keep(online[place], started))
+            else:
+                print(f"  skipped: {e}")
 
-    if not cities:
+    if not got:
         sys.exit("No places could be fetched; not writing weather.json (the old one stays online).")
 
     now = datetime.now(timezone.utc)
@@ -196,7 +229,7 @@ def main():
     with open(out_file, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
     print(f"Wrote {out_file}: {len(cities)} places, {os.path.getsize(out_file)} bytes"
-          + (f" (skipped: {', '.join(failed)})" if failed else ""))
+          + (f" (not fetched: {', '.join(failed)})" if failed else ""))
 
 
 if __name__ == "__main__":

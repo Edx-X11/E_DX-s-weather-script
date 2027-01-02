@@ -11,7 +11,7 @@ def get_api_key():
     """The key comes from OPENWEATHERMAP_API_KEY, or from api_key.txt next to this script."""
     key = os.environ.get("OPENWEATHERMAP_API_KEY", "").strip()
     if not key and os.path.exists(API_KEY_FILE):
-        with open(API_KEY_FILE) as f:
+        with open(API_KEY_FILE, encoding="utf-8-sig") as f:
             key = f.read().strip()
     return key
 
@@ -19,12 +19,12 @@ def get_api_key():
 def load_locations():
     if not os.path.exists(LOCATIONS_FILE):
         return []
-    with open(LOCATIONS_FILE) as f:
+    with open(LOCATIONS_FILE, encoding="utf-8", errors="replace") as f:
         return [line.strip() for line in f if line.strip()]
 
 
 def save_location(location):
-    with open(LOCATIONS_FILE, "a") as f:
+    with open(LOCATIONS_FILE, "a", encoding="utf-8") as f:
         f.write(location + "\n")
 
 

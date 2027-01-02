@@ -35,7 +35,9 @@ Every field in **`weather.json`**, the file all the boards read. It's public, so
         { "day": "Fri", "desc": "Overcast", "icon": "cloud", "high_c": 9.4, "low_c": 4.2 },
         { "day": "Sat", "desc": "Rain",     "icon": "rain",  "high_c": 8.1, "low_c": 3.9 },
         { "day": "Sun", "desc": "Mostly clear", "icon": "clear", "high_c": 6.0, "low_c": 0.7 }
-      ]
+      ],
+      "place": "Glasgow,GB",
+      "fetched_unix": 1796897340
     }
   ]
 }
@@ -70,6 +72,8 @@ Every field in **`weather.json`**, the file all the boards read. It's public, so
 | `utc_offset_min` | number | The place's offset from UTC right now, **in minutes**, daylight saving included (`-300` for New York in winter). Used for the clock and the [time-zone fallback](Places-and-Time-Zones#the-time-zone-fallback). |
 | `high_c` / `low_c` | number | Today's high and low, °C |
 | `forecast` | array | The next **3** days |
+| `place` | string | The line in `cities.txt` this place comes from (`"Glasgow,GB"`) |
+| `fetched_unix` | number | When this place's weather was fetched. Older than the file if it couldn't be fetched this time: a place keeps its last weather for up to 6 hours, then its numbers are `null`. Show `null` as `--`. |
 
 ## Each forecast day
 
