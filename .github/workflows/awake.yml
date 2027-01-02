@@ -1,0 +1,22 @@
+# GitHub switches a repository's timetables off after 60 days without a commit. Once a week, this switches them on again
+# while they're still on, which starts the 60 days afresh.
+name: Keep the timetable on
+
+on:
+  schedule:
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  awake:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for w in vrchat-weather.yml awake.yml; do
+            gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/$w/enable"
+          done
